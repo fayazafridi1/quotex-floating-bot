@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      background: #111;
+      color: white;
+      font-family: sans-serif;
+      margin: 0;
+      height: 100vh;
+    }
+
+    #bot {
+      position: fixed;
+      top: 80px;
+      left: 20px;
+      width: 220px;
+      background: #1e1e1e;
+      border: 2px solid #00ff88;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    #head {
+      background: #00ff88;
+      color: black;
+      padding: 10px;
+      font-weight: bold;
+      text-align: center;
+      cursor: move;
+    }
+
+    #body {
+      padding: 15px;
+      text-align: center;
+    }
+
+    #signal {
+      font-size: 32px;
+      font-weight: bold;
+      margin: 10px;
+    }
+
+    .up {
+      color: #00ff88;
+    }
+
+    .down {
+      color: #ff4444;
+    }
+
+    button {
+      padding: 8px 15px;
+      border: none;
+      border-radius: 8px;
+      background: #00ff88;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="bot">
+    <div id="head">QUOTEX FLOATING BOT</div>
+    <div id="body">
+      <div>EUR / USD</div>
+      <div id="signal" class="up">UP ▲</div>
+      <div id="time">Next signal in: 10s</div><br>
+      <button onclick="newSignal()">New Signal</button>
+    </div>
+  </div>
+
+  <script>
+    let bot = document.getElementById('bot');
+    let head = document.getElementById('head');
+    let x = 0, y = 0, dx = 0, dy = 0;
+
+    head.onmousedown = function (e) {
+      dx = e.clientX - bot.offsetLeft;
+      dy = e.clientY - bot.offsetTop;
+      document.onmousemove = function (e) {
+        bot.style.left = (e.clientX - dx) + 'px';
+        bot.style.top = (e.clientY - dy) + 'px';
+      }
+      document.onmouseup = function () { document.onmousemove = null; }
+    }
+    const pairs = [
+      "EUR/USD", "GBP/USD", "USD/JPY", "USD/CHF",
+      "AUD/USD", "NZD/USD", "USD/CAD", "EUR/GBP",
+      "EUR/JPY", "GBP/JPY", "AUD/JPY", "EUR/CHF",
+      "GBP/CHF", "EUR/AUD", "AUD/CAD", "AUD/NZD",
+      "NZD/JPY", "NZD/CAD", "GBP/AUD", "EUR/CAD",
+      "EUR/USD (OTC)", "GBP/USD (OTC)", "USD/JPY (OTC)",
+      "AUD/USD (OTC)", "AUD/CAD (OTC)", "AUD/CHF (OTC)",
+      "AUD/JPY (OTC)", "CAD/CHF (OTC)", "CAD/JPY (OTC)",
+      "CHF/JPY (OTC)", "EUR/CHF (OTC)", "EUR/GBP (OTC)",
+      "EUR/JPY (OTC)", "EUR/NZD (OTC)", "GBP/NZD (OTC)",
+      "NZD/USD (OTC)", "NZD/CAD (OTC)", "NZD/JPY (OTC)",
+      "USD/BRL (OTC)", "USD/INR (OTC)", "USD/PKR (OTC)",
+      "USD/BDT (OTC)", "USD/PHP (OTC)", "USD/ZAR (OTC)",
+      "USD/DZD (OTC)", "USD/EGP (OTC)", "USD/NGN (OTC)",
+      "Bitcoin (OTC)", "Ethereum (OTC)", "Gold (OTC)", "Silver (OTC)"
+    ];
+
+    const randomPair = pairs[Math.floor(Math.random() * pairs.length)];
+    const livePairs = [
+      "EUR/USD", "GBP/USD", "USD/JPY", "USD/CHF",
+      "AUD/USD", "NZD/USD", "USD/CAD", "EUR/GBP",
+      "EUR/JPY", "GBP/JPY", "AUD/JPY", "EUR/CHF",
+      "GBP/CHF", "EUR/AUD", "AUD/CAD", "AUD/NZD",
+      "NZD/JPY", "NZD/CAD", "GBP/AUD", "EUR/CAD"
+    ];
+
+    function newSignal() {
+      let s = document.getElementById('signal');
+      if (Math.random() > 0.5) {
+        s.innerText = 'UP ▲'; s.className = 'up';
+      } else {
+        s.innerText = 'DOWN ▼'; s.className = 'down';
+      }
+    }
+    setInterval(newSignal, 10000);
+  </script>
+</body>
+
+</html>
