@@ -123,8 +123,8 @@ jobs:
           EOF
       - name: Build APK
         run: |
-          curl -sL https://services.gradle.org/distributions/gradle-8.2-bin.zip -o http://gradle.zip
-          unzip -q http://gradle.zip
+          curl -sL https://services.gradle.org/distributions/gradle-8.2-bin.zip -o g
+          unzip -q g
           ./gradle-8.2/bin/gradle assembleDebug --stacktrace
       - name: Upload APK
         uses: actions/upload-artifact@v4
