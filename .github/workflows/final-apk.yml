@@ -12,6 +12,10 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.2'
       - name: Create Full Project
         run: |
           rm -rf ./build.gradle ./settings.gradle ./app/build.gradle
@@ -122,10 +126,7 @@ jobs:
           }
           EOF
       - name: Build APK
-        run: |
-          curl -sL https://services.gradle.org/distributions/gradle-8.2-bin.zip -o g
-          unzip -q g
-          ./gradle-8.2/bin/gradle assembleDebug --stacktrace
+        run: gradle assembleDebug --stacktrace
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
