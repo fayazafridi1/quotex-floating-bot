@@ -26,12 +26,16 @@ jobs:
           cat > ./build.gradle << 'EOF'
           buildscript {
             repositories { google(); mavenCentral() }
-            dependencies { classpath 'com.android.tools.build:gradle:8.2.2' }
+            dependencies {
+              classpath 'com.android.tools.build:gradle:8.2.2'
+              classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22'
+            }
           }
           allprojects { repositories { google(); mavenCentral() } }
           EOF
           cat > ./app/build.gradle << 'EOF'
           apply plugin: 'com.android.application'
+          apply plugin: 'kotlin-android'
           android {
             namespace 'com.quotex.signal'
             compileSdk 34
@@ -44,7 +48,10 @@ jobs:
             }
             buildTypes { release { minifyEnabled false } }
           }
-          dependencies { implementation 'androidx.appcompat:appcompat:1.6.1' }
+          dependencies {
+            implementation 'androidx.appcompat:appcompat:1.6.1'
+            implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.22'
+          }
           EOF
           cat > ./app/src/main/AndroidManifest.xml << 'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
