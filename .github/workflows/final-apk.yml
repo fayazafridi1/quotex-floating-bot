@@ -14,19 +14,19 @@ jobs:
           distribution: 'temurin'
       - name: Create Full Project
         run: |
-          rm -rf http://build.gradle http://settings.gradle app/build.gradle
+          rm -rf ./build.gradle ./settings.gradle ./app/build.gradle
           mkdir -p app/src/main/java/com/quotex/signal
           mkdir -p app/src/main/res/values
-          echo "rootProject.name = QuotexSignal" > http://settings.gradle
-          echo "include ':app'" >> http://settings.gradle
-          cat > http://build.gradle << 'EOF'
+          echo "rootProject.name = QuotexSignal" > ./settings.gradle
+          echo "include ':app'" >> ./settings.gradle
+          cat > ./build.gradle << 'EOF'
           buildscript {
             repositories { google(); mavenCentral() }
             dependencies { classpath 'com.android.tools.build:gradle:8.2.2' }
           }
           allprojects { repositories { google(); mavenCentral() } }
           EOF
-          cat > app/build.gradle << 'EOF'
+          cat > ./app/build.gradle << 'EOF'
           apply plugin: 'com.android.application'
           android {
             namespace 'com.quotex.signal'
@@ -42,7 +42,7 @@ jobs:
           }
           dependencies { implementation 'androidx.appcompat:appcompat:1.6.1' }
           EOF
-          cat > app/src/main/AndroidManifest.xml << 'EOF'
+          cat > ./app/src/main/AndroidManifest.xml << 'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
           <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
           <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -54,7 +54,7 @@ jobs:
           </application>
           </manifest>
           EOF
-          cat > app/src/main/java/com/quotex/signal/MainActivity.kt << 'EOF'
+          cat > ./app/src/main/java/com/quotex/signal/MainActivity.kt << 'EOF'
           package http://com.quotex.signal
           import http://android.os.Bundle
           import http://android.speech.tts.TextToSpeech
@@ -112,7 +112,7 @@ jobs:
             }
           }
           EOF
-          cat > app/src/main/java/com/quotex/signal/FloatingService.kt << 'EOF'
+          cat > ./app/src/main/java/com/quotex/signal/FloatingService.kt << 'EOF'
           package http://com.quotex.signal
           import http://android.app.Service
           import http://android.content.Intent
