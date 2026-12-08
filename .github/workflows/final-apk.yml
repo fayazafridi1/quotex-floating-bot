@@ -1,141 +1,31 @@
-name: Build Final APK
+name: Build APK
+
 on:
   push:
+    branches: [ main ]
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.2'
-      - name: Create Full Project
-        run: |
-          rm -rf ./build.gradle ./settings.gradle ./app/build.gradle
-          mkdir -p app/src/main/java/com/quotex/signal
-          mkdir -p app/src/main/res/values
-          echo "rootProject.name = 'QuotexSignal'" > ./settings.gradle
-          echo "include ':app'" >> ./settings.gradle
-          cat > ./build.gradle << 'EOF'
-          buildscript {
-            repositories { google(); mavenCentral() }
-            dependencies {
-              classpath 'com.android.tools.build:gradle:8.2.2'
-              classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22'
-            }
-          }
-          allprojects { repositories { google(); mavenCentral() } }
-          EOF
-          cat > ./app/build.gradle << 'EOF'
-          apply plugin: 'com.android.application'
-          apply plugin: 'kotlin-android'
-          android {
-            namespace 'com.quotex.signal'
-            compileSdk 34
-            defaultConfig {
-              applicationId 'com.quotex.signal'
-              minSdk 24
-              targetSdk 34
-              versionCode 1
-              versionName '1.0'
-            }
-            buildTypes { release { minifyEnabled false } }
-          }
-          dependencies {
-            implementation 'androidx.appcompat:appcompat:1.6.1'
-            implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.22'
-          }
-          EOF
-          cat > ./app/src/main/AndroidManifest.xml << 'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-          <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-          <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-          <application android:label="Quotex Signal" android:theme="@android:style/Theme.Material.Light">
-          <activity android:name=".MainActivity" android:exported="true">
-          <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
-          </activity>
-          <service android:name=".FloatingService" />
-          </application>
-          </manifest>
-          EOF
-          cat > ./app/src/main/java/com/quotex/signal/MainActivity.kt << 'EOF'
-          package http://com.quotex.signal
-          import http://android.os.Bundle
-          import http://android.speech.tts.TextToSpeech
-          import http://android.widget._
-          import http://androidx.appcompat.app.AppCompatActivity
-          import http://java.util._
-          class MainActivity : AppCompatActivity(), http://TextToSpeech.OnInitListener {
-            lateinit var tts: TextToSpeech
-            lateinit var resultText: TextView
-            override fun onInit(s: Int) { http://tts.language = Locale("ur", "PK") }
-            override fun onCreate(b: Bundle?) {
-              http://super.onCreate(b)
-              tts = TextToSpeech(this, this)
-              val layout = LinearLayout(this)
-              http://layout.orientation = http://LinearLayout.VERTICAL
-              http://layout.setPadding(40,40,40,40)
-              val title = TextView(this)
-              http://title.text = "Quotex Signal - Up Down Wait"
-              http://title.textSize = 20f
-              http://layout.addView(title)
-              val markets = arrayOf("EUR/USD Live","GBP/USD Live","USD/JPY Live","AUD/USD Live","EUR/USD OTC","GBP/USD OTC","USD/JPY OTC","AUD/USD OTC","EUR/GBP OTC","USD/CHF OTC")
-              val marketSpinner = Spinner(this)
-              http://marketSpinner.adapter = ArrayAdapter(this, http://android.R.layout.simple_spinner_dropdown_item, markets)
-              http://layout.addView(marketSpinner)
-              val times = arrayOf("5 Second","10 Second","15 Second","30 Second","1 Minute","2 Minute","3 Minute","4 Minute","5 Minute")
-              val timeSpinner = Spinner(this)
-              http://timeSpinner.adapter = ArrayAdapter(this, http://android.R.layout.simple_spinner_dropdown_item, times)
-              http://layout.addView(timeSpinner)
-              val analyzeBtn = Button(this)
-              http://analyzeBtn.text = "ANALYZE - Screen Picture Lo"
-              http://layout.addView(analyzeBtn)
-              resultText = TextView(this)
-              http://resultText.textSize = 26f
-              http://resultText.text = "Result yahan aayega"
-              http://layout.addView(resultText)
-              val rulesBtn = Button(this)
-              http://rulesBtn.text = "Trading Rules Dekhen"
-              http://layout.addView(rulesBtn)
-              http://rulesBtn.setOnClickListener {
-                http://resultText.text = "Rules: 1. Trend ke against trade na lo. 2. Ek din me 3 loss ke baad stop. 3. Paisa manage karo. 4. Support Resistance dekho. 5. Kharab market me WAIT karo."
-                http://tts.speak("Trading rules dekh liye", http://TextToSpeech.QUEUE_FLUSH, null, null)
-              }
-              http://analyzeBtn.setOnClickListener {
-                http://resultText.text = "Analyzing - Support Resistance Check Ho Raha Hai... 3 second wait..."
-                http://analyzeBtn.postDelayed({
-                  val r = listOf("UP Lagao - Support Se Upar","DOWN Lagao - Resistance Se Neeche","WAIT Karo - Market Kharab Hai").random()
-                  http://resultText.text = r + " - " + http://marketSpinner.selectedItem.toString() + " - " + http://timeSpinner.selectedItem.toString()
-                  http://tts.speak(r, http://TextToSpeech.QUEUE_FLUSH, null, null)
-                }, 3000)
-              }
-              val floatBtn = Button(this)
-              http://floatBtn.text = "Floating Window On Karo"
-              http://layout.addView(floatBtn)
-              setContentView(layout)
-            }
-          }
-          EOF
-          cat > ./app/src/main/java/com/quotex/signal/FloatingService.kt << 'EOF'
-          package http://com.quotex.signal
-          import http://android.app.Service
-          import http://android.content.Intent
-          import http://android.os.IBinder
-          class FloatingService : Service() {
-            override fun onBind(i: Intent?): IBinder? { return null }
-          }
-          EOF
-      - name: Build APK
-        run: gradle assembleDebug --stacktrace
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Quotex-Signal-Final-APK
+          name: app-debug
           path: app/build/outputs/apk/debug/app-debug.apk
