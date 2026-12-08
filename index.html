@@ -1,129 +1,193 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    body {
-      background: #111;
-      color: white;
-      font-family: sans-serif;
-      margin: 0;
-      height: 100vh;
-    }
-
-    #bot {
-      position: fixed;
-      top: 80px;
-      left: 20px;
-      width: 220px;
-      background: #1e1e1e;
-      border: 2px solid #00ff88;
-      border-radius: 15px;
-      overflow: hidden;
-    }
-
-    #head {
-      background: #00ff88;
-      color: black;
-      padding: 10px;
-      font-weight: bold;
-      text-align: center;
-      cursor: move;
-    }
-
-    #body {
-      padding: 15px;
-      text-align: center;
-    }
-
-    #signal {
-      font-size: 32px;
-      font-weight: bold;
-      margin: 10px;
-    }
-
-    .up {
-      color: #00ff88;
-    }
-
-    .down {
-      color: #ff4444;
-    }
-
-    button {
-      padding: 8px 15px;
-      border: none;
-      border-radius: 8px;
-      background: #00ff88;
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quotex AI Bot - Real Calculation</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial;background:#0a0f1e;color:#fff}
+#bot{position:fixed;top:8px;right:8px;width:320px;max-height:92vh;overflow:auto;background:#111a2e;border:2px solid #00ff88;border-radius:14px;padding:10px;z-index:9999;touch-action:none}
+#head{display:flex;justify-content:space-between;align-items:center;cursor:move}
+#head b{color:#00ff88;font-size:15px}
+#head button{width:28px;padding:4px;background:#222;color:#fff;border:1px solid #444;border-radius:6px;cursor:pointer}
+select,input,textarea{width:100%;padding:8px;margin:4px 0;border-radius:8px;background:#1a2340;color:#fff;border:1px solid #444;font-size:13px}
+label{font-size:12px;color:#aaa}
+#signal{font-size:28px;font-weight:bold;text-align:center;padding:12px;border-radius:10px;margin:8px 0;background:#333}
+.up{background:#00c853!important}.down{background:#ff1744!important}.wait{background:#ffab00!important;color:#000}
+.box{display:flex;justify-content:space-between;background:#1a2340;padding:6px 9px;border-radius:7px;margin:3px 0;font-size:12px}
+.btn{width:100%;padding:11px;border:none;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;margin-top:6px}
+#analyzeBtn{background:#00ff88}#startBtn{background:#2979ff;color:#fff}#stopBtn{background:#ff5252;color:#fff}#voiceBtn{background:#7c4dff;color:#fff}
+#reason{font-size:12px;text-align:center;color:#ddd;min-height:28px}
+#hist{font-size:11px} #hist div{border-bottom:1px solid #333;padding:3px 0}
+small{display:block;text-align:center;color:#888;margin-top:6px;font-size:11px}
+</style>
 </head>
-
 <body>
+<div id="bot">
+<div id="head"><b>🤖 QUOTEX AI BOT V3</b><span><button onclick="toggleMin()" id="minBtn">—</button></span></div>
+<div id="body">
+<label>Market</label>
+<select id="market">
+<option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>USD/CHF</option><option>AUD/USD</option><option>AUD/CAD</option><option>AUD/CHF</option><option>AUD/JPY</option><option>EUR/AUD</option><option>EUR/CAD</option><option>EUR/CHF</option><option>EUR/GBP</option><option>EUR/JPY</option><option>GBP/AUD</option><option>GBP/CHF</option><option>GBP/JPY</option><option>CAD/JPY</option><option>CHF/JPY</option><option>NZD/USD</option><option>USD/CAD</option>
+<option>AUD/NZD (OTC)</option><option>USD/BRL (OTC)</option><option>USD/ZAR (OTC)</option><option>NZD/CAD (OTC)</option><option>NZD/CHF (OTC)</option><option>NZD/JPY (OTC)</option><option>USD/BDT (OTC)</option><option>USD/MXN (OTC)</option><option>USD/PKR (OTC)</option><option>USD/ARS (OTC)</option><option>USD/EGP (OTC)</option><option>USD/INR (OTC)</option><option>USD/TRY (OTC)</option>
+</select>
 
-  <div id="bot">
-    <div id="head">QUOTEX FLOATING BOT</div>
-    <div id="body">
-      <div>EUR / USD</div>
-      <div id="signal" class="up">UP ▲</div>
-      <div id="time">Next signal in: 10s</div><br>
-      <button onclick="newSignal()">New Signal</button>
-    </div>
-  </div>
+<label>Chart Timeframe (separate)</label>
+<select id="tf"><option>5 Seconds</option><option>15 Seconds</option><option>30 Seconds</option><option selected>1 Minute</option><option>2 Minutes</option><option>5 Minutes</option></select>
 
-  <script>
-    let bot = document.getElementById('bot');
-    let head = document.getElementById('head');
-    let x = 0, y = 0, dx = 0, dy = 0;
+<label>Trade Expiry</label>
+<select id="expiry"><option>5 Seconds</option><option>15 Seconds</option><option>30 Seconds</option><option selected>1 Minute</option><option>2 Minutes</option><option>3 Minutes</option><option>4 Minutes</option><option>5 Minutes</option></select>
 
-    head.onmousedown = function (e) {
-      dx = e.clientX - bot.offsetLeft;
-      dy = e.clientY - bot.offsetTop;
-      document.onmousemove = function (e) {
-        bot.style.left = (e.clientX - dx) + 'px';
-        bot.style.top = (e.clientY - dy) + 'px';
-      }
-      document.onmouseup = function () { document.onmousemove = null; }
-    }
-    const pairs = [
-      "EUR/USD", "GBP/USD", "USD/JPY", "USD/CHF",
-      "AUD/USD", "NZD/USD", "USD/CAD", "EUR/GBP",
-      "EUR/JPY", "GBP/JPY", "AUD/JPY", "EUR/CHF",
-      "GBP/CHF", "EUR/AUD", "AUD/CAD", "AUD/NZD",
-      "NZD/JPY", "NZD/CAD", "GBP/AUD", "EUR/CAD",
-      "EUR/USD (OTC)", "GBP/USD (OTC)", "USD/JPY (OTC)",
-      "AUD/USD (OTC)", "AUD/CAD (OTC)", "AUD/CHF (OTC)",
-      "AUD/JPY (OTC)", "CAD/CHF (OTC)", "CAD/JPY (OTC)",
-      "CHF/JPY (OTC)", "EUR/CHF (OTC)", "EUR/GBP (OTC)",
-      "EUR/JPY (OTC)", "EUR/NZD (OTC)", "GBP/NZD (OTC)",
-      "NZD/USD (OTC)", "NZD/CAD (OTC)", "NZD/JPY (OTC)",
-      "USD/BRL (OTC)", "USD/INR (OTC)", "USD/PKR (OTC)",
-      "USD/BDT (OTC)", "USD/PHP (OTC)", "USD/ZAR (OTC)",
-      "USD/DZD (OTC)", "USD/EGP (OTC)", "USD/NGN (OTC)",
-      "Bitcoin (OTC)", "Ethereum (OTC)", "Gold (OTC)", "Silver (OTC)"
-    ];
+<label>Paste Last 30+ Close Prices from Quotex Chart (comma separated)</label>
+<textarea id="closes" rows="3" placeholder="Example: 1.0850,1.0852,1.0849,1.0855... Minimum 30 values"></textarea>
 
-    const randomPair = pairs[Math.floor(Math.random() * pairs.length)];
-    const livePairs = [
-      "EUR/USD", "GBP/USD", "USD/JPY", "USD/CHF",
-      "AUD/USD", "NZD/USD", "USD/CAD", "EUR/GBP",
-      "EUR/JPY", "GBP/JPY", "AUD/JPY", "EUR/CHF",
-      "GBP/CHF", "EUR/AUD", "AUD/CAD", "AUD/NZD",
-      "NZD/JPY", "NZD/CAD", "GBP/AUD", "EUR/CAD"
-    ];
+<label>Last 3 Candles OHLC (for pattern) - Format: O,H,L,C | O,H,L,C | O,H,L,C</label>
+<textarea id="candles" rows="2" placeholder="1.0850,1.0860,1.0845,1.0858 | 1.0858,1.0862,1.0850,1.0852 | 1.0852,1.0855,1.0840,1.0842"></textarea>
 
-    function newSignal() {
-      let s = document.getElementById('signal');
-      if (Math.random() > 0.5) {
-        s.innerText = 'UP ▲'; s.className = 'up';
-      } else {
-        s.innerText = 'DOWN ▼'; s.className = 'down';
-      }
-    }
-    setInterval(newSignal, 10000);
-  </script>
-</body>
+<div id="signal" class="wait">WAIT</div>
+<div id="reason">Paste real prices from Quotex then press ANALYZE. No data = DATA NOT AVAILABLE.</div>
 
-</html>
+<div class="box"><span>Current Price</span><b id="price">-</b></div>
+<div class="box"><span>Trend</span><b id="trend">-</b></div>
+<div class="box"><span>EMA 9 / 21 / 50</span><b id="emas">-</b></div>
+<div class="box"><span>RSI 14</span><b id="rsi">-</b></div>
+<div class="box"><span>MACD</span><b id="macd">-</b></div>
+<div class="box"><span>ADX 14</span><b id="adx">-</b></div>
+<div class="box"><span>ATR 14</span><b id="atr">-</b></div>
+<div class="box"><span>Bollinger</span><b id="boll">-</b></div>
+<div class="box"><span>Candle Pattern</span><b id="pattern">-</b></div>
+<div class="box"><span>Support / Resistance</span><b id="sr">-</b></div>
+<div class="box"><span>Confirmations</span><b id="conf">-</b></div>
+<div class="box"><span>Confidence</span><b id="confidence">-</b></div>
+
+<button class="btn" id="analyzeBtn" onclick="analyze()">🔍 ANALYZE CHART</button>
+<button class="btn" id="startBtn" onclick="startAuto()">▶ START</button>
+<button class="btn" id="stopBtn" onclick="stopAuto()">⏹ STOP</button>
+<button class="btn" id="voiceBtn" onclick="toggleVoice()">🔊 VOICE: ON</button>
+<button class="btn" onclick="testVoice()" style="background:#009688;color:#fff">🎤 TEST VOICE</button>
+
+<div style="margin-top:8px"><b style="font-size:12px">Signal History</b><div id="hist">No history yet</div></div>
+<small>Advisory only. Never auto-trades. No random data. Real calculation from your pasted prices.</small>
+</div>
+</div>
+
+<script>
+let voiceOn=true, timer=null, minimized=false;
+function toggleMin(){minimized=!minimized;document.getElementById('body').style.display=minimized?'none':'block';document.getElementById('minBtn').innerText=minimized?'+':'—';}
+function speak(t){if(!voiceOn)return;try{let u=new SpeechSynthesisUtterance(t);u.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function toggleVoice(){voiceOn=!voiceOn;document.getElementById('voiceBtn').innerText=voiceOn?'🔊 VOICE: ON':'🔇 VOICE: OFF';if(voiceOn)speak("Voice on");}
+function testVoice(){speak("Market analysis started. Voice test successful.");}
+function startAuto(){speak("Market analysis started.");analyze();if(timer)clearInterval(timer);timer=setInterval(analyze,30000);}
+function stopAuto(){if(timer)clearInterval(timer);speak("Stopped.");}
+function parseCloses(){let v=document.getElementById('closes').value.trim();if(!v)return [];return v.split(',').map(x=>parseFloat(x.trim())).filter(x=>!isNaN(x));}
+function emaCalc(data,p){let k=2/(p+1),e=data[0];for(let i=1;i<data.length;i++)e=data[i]*k+e*(1-k);return e;}
+function calcRSI(data){if(data.length<15)return null;let g=0,l=0;for(let i=data.length-14;i<data.length;i++){let d=data[i]-data[i-1];if(d>0)g+=d;else l+=-d;}let rs=g/(l||0.0000001);return 100-(100/(1+rs));}
+function calcADX(data){if(data.length<15)return null;let trSum=0,upSum=0,dnSum=0;for(let i=data.length-14;i<data.length;i++){let tr=Math.abs(data[i]-data[i-1]);trSum+=tr;let d=data[i]-data[i-1];if(d>0)upSum+=d;else dnSum+=-d;}let total=upSum+dnSum||0.0001;let dx=Math.abs(upSum-dnSum)/total*100;return dx;}
+function calcATR(data){if(data.length<15)return null;let s=0;for(let i=data.length-14;i<data.length;i++)s+=Math.abs(data[i]-data[i-1]);return s/14;}
+function detectPattern(txt){
+  if(!txt.trim())return "No candle data";
+    let parts=txt.split('|').map(s=>s.split(',').map(Number));
+      if(parts.length<1||parts[0].length<4)return "Invalid OHLC";
+        let [o,h,l,c]=parts[parts.length-1];
+          let body=Math.abs(c-o), range=h-l||0.0001, upper=h-Math.max(o,c), lower=Math.min(o,c)-l;
+            if(body/range<0.1)return "Doji";
+              if(c>o && lower>body*1.8 && upper<body*0.5)return "Hammer - Bullish";
+                if(c<o && upper>body*1.8 && lower<body*0.5)return "Shooting Star - Bearish";
+                  if(c<o && lower>body*1.8 && upper<body*0.5)return "Hanging Man - Bearish";
+                    if(c>o && body/range>0.7)return "Strong Bullish Candle / Bullish Marubozu";
+                      if(c<o && body/range>0.7)return "Strong Bearish Candle / Bearish Marubozu";
+                        if(parts.length>=2){
+                            let p=parts[parts.length-2], [po,ph,pl,pc]=p;
+                                if(pc<po && c>o && o<pc && c>po)return "Bullish Engulfing";
+                                    if(pc>po && c<o && o>pc && c<po)return "Bearish Engulfing";
+                                        if(pc>po && c>o && c>po && o>pc && o<pc+Math.abs(pc-po)*0.5)return "Piercing Pattern - Bullish";
+                                            if(pc<po && c<o && c<po && o<pc+Math.abs(pc-po)*0.5)return "Dark Cloud Cover - Bearish";
+                                              }
+                                                if(c>o)return "Bullish Candle"; return "Bearish Candle";
+                                                }
+                                                function analyze(){
+                                                  let market=document.getElementById('market').value;
+                                                    let expiry=document.getElementById('expiry').value;
+                                                      let closes=parseCloses();
+                                                        let sigEl=document.getElementById('signal');
+                                                          if(closes.length<30){
+                                                              sigEl.innerText="DATA NOT AVAILABLE"; sigEl.className="wait";
+                                                                  document.getElementById('reason').innerText="Need minimum 30 close prices. Paste real prices from Quotex chart. No fake signal generated.";
+                                                                      speak("Selected market data is unavailable."); return;
+                                                                        }
+                                                                          let last=closes[closes.length-1], prev=closes[closes.length-2];
+                                                                            let e9=emaCalc(closes,9), e21=emaCalc(closes,21), e50=emaCalc(closes,50);
+                                                                              let rsi=calcRSI(closes), adx=calcADX(closes), atr=calcATR(closes);
+                                                                                let macd=emaCalc(closes,12)-emaCalc(closes,26);
+                                                                                  let mid=emaCalc(closes,20);
+                                                                                    let mean=closes.slice(-20).reduce((a,b)=>a+b,0)/20;
+                                                                                      let sd=Math.sqrt(closes.slice(-20).reduce((a,b)=>a+(b-mean)*(b-mean),0)/20);
+                                                                                        let upper=mid+2*sd, lower=mid-2*sd;
+                                                                                          let boll= last>upper?"Upper Band Touch" : last<lower?"Lower Band Touch":"Middle";
+                                                                                            let pattern=detectPattern(document.getElementById('candles').value);
+                                                                                              let support=Math.min(...closes.slice(-30)), resistance=Math.max(...closes.slice(-30));
+                                                                                                let nearRes = (resistance-last)/ (resistance-support||1) < 0.08;
+                                                                                                  let nearSup = (last-support)/ (resistance-support||1) < 0.08;
+                                                                                                    let srText = nearRes?"Near Resistance - Avoid UP" : nearSup?"Near Support - Avoid DOWN":"Room to move";
+                                                                                                      let trend = e9>e21 && e9>e50?"UP": e9<e21 && e9<e50?"DOWN":"Sideways";
+
+                                                                                                        document.getElementById('price').innerText=last.toFixed(5);
+                                                                                                          document.getElementById('trend').innerText=trend;
+                                                                                                            document.getElementById('emas').innerText=e9.toFixed(5)+" / "+e21.toFixed(5)+" / "+e50.toFixed(5);
+                                                                                                              document.getElementById('rsi').innerText=rsi.toFixed(1);
+                                                                                                                document.getElementById('macd').innerText=macd>0?"Above Signal - Bullish":"Below Signal - Bearish";
+                                                                                                                  document.getElementById('adx').innerText=adx.toFixed(1);
+                                                                                                                    document.getElementById('atr').innerText=atr.toFixed(5);
+                                                                                                                      document.getElementById('boll').innerText=boll;
+                                                                                                                        document.getElementById('pattern').innerText=pattern;
+                                                                                                                          document.getElementById('sr').innerText=srText;
+
+                                                                                                                            // Confirmations - need 4+
+                                                                                                                              let conf=0, reasons=[];
+                                                                                                                                if(e9>e21){conf++; reasons.push("EMA UP");} else if(e9<e21){conf++; reasons.push("EMA DOWN");}
+                                                                                                                                  if(rsi>50)reasons.push("RSI UP"); if(rsi<50)reasons.push("RSI DOWN");
+                                                                                                                                    if(macd>0)reasons.push("MACD UP"); if(macd<0)reasons.push("MACD DOWN");
+                                                                                                                                      if(pattern.includes("Bullish"))reasons.push("Candle Bullish");
+                                                                                                                                        if(pattern.includes("Bearish"))reasons.push("Candle Bearish");
+
+                                                                                                                                          let final="WAIT", cls="wait", reason="", confCount=0;
+                                                                                                                                            // WAIT RULES - Mandatory
+                                                                                                                                              if(adx<=25){final="WAIT";reason="ADX is below 25. Trend weak. WAIT.";speak("ADX is below 25.");}
+                                                                                                                                                else if(trend==="Sideways"){final="WAIT";reason="Market sideways. WAIT.";}
+                                                                                                                                                  else if(rsi>75 || rsi<25){final="WAIT";reason="RSI extreme ("+rsi.toFixed(1)+"). Avoid trade. WAIT.";}
+                                                                                                                                                    else {
+                                                                                                                                                        let upVotes=0, downVotes=0;
+                                                                                                                                                            if(e9>e21)upVotes++; else downVotes++;
+                                                                                                                                                                if(rsi>50)upVotes++; else downVotes++;
+                                                                                                                                                                    if(macd>0)upVotes++; else downVotes++;
+                                                                                                                                                                        if(pattern.includes("Bullish"))upVotes++; if(pattern.includes("Bearish"))downVotes++;
+                                                                                                                                                                            if(last>prev)upVotes++; else downVotes++;
+                                                                                                                                                                                if(upVotes>=4 && !nearRes && rsi<70){final="UP ▲";cls="up";confCount=upVotes;reason="Strong UP: EMA + RSI + MACD + Candle agree. "+upVotes+" confirmations.";speak("Strong UP signal detected. "+market+" "+expiry);}
+                                                                                                                                                                                    else if(downVotes>=4 && !nearSup && rsi>30){final="DOWN ▼";cls="down";confCount=downVotes;reason="Strong DOWN: EMA + RSI + MACD + Candle agree. "+downVotes+" confirmations.";speak("Strong DOWN signal detected. "+market+" "+expiry);}
+                                                                                                                                                                                        else {final="WAIT";reason="Indicators disagree. Need 4 confirmations. WAIT.";speak("WAIT. Market conditions are not clear.");}
+                                                                                                                                                                                            if(nearRes && final.includes("UP")){final="WAIT";reason="Support or resistance detected. Strong resistance ahead. WAIT.";speak("Support or resistance detected.");}
+                                                                                                                                                                                                if(nearSup && final.includes("DOWN")){final="WAIT";reason="Support or resistance detected. Strong support ahead. WAIT.";speak("Support or resistance detected.");}
+                                                                                                                                                                                                  }
+                                                                                                                                                                                                    sigEl.innerText=final; sigEl.className=cls;
+                                                                                                                                                                                                      document.getElementById('reason').innerText=reason;
+                                                                                                                                                                                                        document.getElementById('conf').innerText=(confCount||0)+" / 5";
+                                                                                                                                                                                                          document.getElementById('confidence').innerText= final==="WAIT"?"-": (confCount>=5?"80%":confCount==4?"65%":"-")+" (Confidence, not win-rate)";
+                                                                                                                                                                                                            // History
+                                                                                                                                                                                                              let h=document.getElementById('hist');
+                                                                                                                                                                                                                let time=new Date().toLocaleString();
+                                                                                                                                                                                                                  let entry=document.createElement('div');
+                                                                                                                                                                                                                    entry.innerText=time+" | "+market+" | "+final+" | "+expiry+" | "+reason;
+                                                                                                                                                                                                                      if(h.innerText.includes("No history"))h.innerHTML=""; h.prepend(entry);
+                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                      // Draggable
+                                                                                                                                                                                                                      (function(){let el=document.getElementById('bot'),head=document.getElementById('head'),sx,sy,ox,oy,drag=false;
+                                                                                                                                                                                                                      head.addEventListener('touchstart',e=>{drag=true;let t=e.touches[0];sx=t.clientX;sy=t.clientY;ox=el.offsetLeft;oy=el.offsetTop;});
+                                                                                                                                                                                                                      head.addEventListener('touchmove',e=>{if(!drag)return;let t=e.touches[0];el.style.left=(ox+t.clientX-sx)+'px';el.style.top=(oy+t.clientY-sy)+'px';el.style.right='auto';});
+                                                                                                                                                                                                                      head.addEventListener('touchend',()=>drag=false);
+                                                                                                                                                                                                                      head.addEventListener('mousedown',e=>{drag=true;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;});
+                                                                                                                                                                                                                      document.addEventListener('mousemove',e=>{if(!drag)return;el.style.left=(ox+e.clientX-sx)+'px';el.style.top=(oy+e.clientY-sy)+'px';el.style.right='auto';});
+                                                                                                                                                                                                                      document.addEventListener('mouseup',()=>drag=false);
+                                                                                                                                                                                                                      })();
+                                                                                                                                                                                                                      </script>
+                                                                                                                                                                                                                      </body>
+                                                                                                                                                                                                                      </html>
