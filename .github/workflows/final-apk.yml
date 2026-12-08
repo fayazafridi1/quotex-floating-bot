@@ -21,7 +21,7 @@ jobs:
           rm -rf ./build.gradle ./settings.gradle ./app/build.gradle
           mkdir -p app/src/main/java/com/quotex/signal
           mkdir -p app/src/main/res/values
-          echo "rootProject.name = QuotexSignal" > ./settings.gradle
+          echo "rootProject.name = 'QuotexSignal'" > ./settings.gradle
           echo "include ':app'" >> ./settings.gradle
           cat > ./build.gradle << 'EOF'
           buildscript {
