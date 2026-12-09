@@ -11,8 +11,11 @@ import androidx.appcompat.app.AppCompatActivity
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         val button = Button(this)
         button.text = "Start Floating Bot"
+        setContentView(button)
+
         button.setOnClickListener {
             if (!Settings.canDrawOverlays(this)) {
                 val intent = Intent(
@@ -20,12 +23,11 @@ class MainActivity : AppCompatActivity() {
                     Uri.parse("package:$packageName")
                 )
                 startActivity(intent)
-                Toast.makeText(this, "Overlay permission dein", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Pehle permission ON karein", Toast.LENGTH_LONG).show()
             } else {
                 startService(Intent(this, FloatingService::class.java))
-                Toast.makeText(this, "Floating Bot Started", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Bot Start Ho Gaya", Toast.LENGTH_SHORT).show()
             }
         }
-        setContentView(button)
     }
 }
