@@ -1,10 +1,8 @@
 name: Build APK
-
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,27 +13,29 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Create WebView APK Project
+      - name: Create Project
         run: |
           mkdir -p app/src/main/java/com/quotex/bot
           mkdir -p app/src/main/res/layout
           mkdir -p app/src/main/res/values
-          cat > settings.gradle << 'EOF'
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "QuotexBot"
-          include ':app'
-          EOF
-          cat >
+          echo "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }" > settings.gradle
+          echo "dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }" >> settings.gradle
+          echo "rootProject.name = 'QuotexBot'" >> settings.gradle
+          echo "include ':app'" >> settings.gradle
+          echo "buildscript { repositories { google(); mavenCentral() } dependencies { classpath 'com.android.application:8.1.4' } }" > build.gradle
+          echo "allprojects { repositories { google(); mavenCentral() } }" >> build.gradle
+          printf "apply plugin: 'com.android.application'\nandroid { namespace 'com.quotex.bot'; compileSdk 34; defaultConfig { applicationId 'com.quotex.bot'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' } buildTypes { release { minifyEnabled false } } compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 } }\ndependencies { implementation 'androidx.appcompat:appcompat:1.6.1' }\n" > app/build.gradle
+          printf "<?xml version='1.0' encoding='utf-8'?>\n<manifest xmlns:android='http://schemas.android.com/apk/res/android'>\n<uses-permission android:name='android.permission.INTERNET' />\n<application android:allowBackup='true' android:label='Quotex Bot' android:theme='@style/Theme.AppCompat.Light.NoActionBar'>\n<activity android:name='.MainActivity' android:exported='true'><intent-filter><action android:name='android.intent.action.MAIN' /><category android:name='android.intent.category.LAUNCHER' /></intent-filter></activity>\n</application>\n</manifest>\n" > app/src/main/AndroidManifest.xml
+          printf "package com.quotex.bot;\nimport android.os.Bundle;\nimport android.webkit.WebView;\nimport android.webkit.WebViewClient;\nimport androidx.appcompat.app.AppCompatActivity;\npublic class MainActivity extends AppCompatActivity {\n@Override protected void onCreate(Bundle s) {\nsuper.onCreate(s);\nWebView wv = new WebView(this);\nwv.getSettings().setJavaScriptEnabled(true);\nwv.setWebViewClient(new WebViewClient());\nwv.loadUrl(\"https://qxbroker.com/en/trade\");\nsetContentView(wv);\n}\n}\n" > app/src/main/java/com/quotex/bot/MainActivity.java
+          printf "<?xml version='1.0' encoding='utf-8'?>\n<WebView xmlns:android='http://schemas.android.com/apk/res/android' android:id='@+id/webview' android:layout_width='match_parent' android:layout_height='match_parent' />\n" > app/src/main/res/layout/activity_main.xml
+          printf "<resources><style name='Theme.AppCompat.Light.NoActionBar' parent='Theme.AppCompat.Light.NoActionBar' /></resources>\n" > app/src/main/res/values/themes.xml
+      - name: Build Debug APK
+        run: |
+          gradle wrapper --gradle-version 8.0
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
