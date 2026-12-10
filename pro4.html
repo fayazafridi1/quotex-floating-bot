@@ -1,29 +1,47 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO 4 BOT</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px} .top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99} #sig{font-size:32px;font-weight:900} #tm{font-size:26px;color:#ffcc00;font-weight:900} #why{font-size:14px;color:#ff8888;margin-top:5px} .card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px} .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222} .ok{color:#00ff88} .no{color:#ff4444} button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px} select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff} canvas{width:100%;height:180px;background:#000;border-radius:10px}</style></head><body>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO 4 BOT - 8 RULES</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px} .top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99} #sig{font-size:32px;font-weight:900} #tm{font-size:26px;color:#ffcc00;font-weight:900} #why{font-size:14px;color:#ff8888;margin-top:5px} .card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px} .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222} .ok{color:#00ff88} .no{color:#ff4444} button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px} select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff} canvas{width:100%;height:180px;background:#000;border-radius:10px}</style></head><body>
 <div class="top"><div id="sig">WAIT KARO</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">Trade me 60 second baqi hain</div><div id="why">Market check ho raha hai...</div><div id="pr">Price: -- | RSI: --</div></div>
-<div class="card"><select id="mkt"></select><select id="tf"><option value="60">1 Minute Trade</option><option value="120">2 Minute</option><option value="300">5 Minute</option></select><button onclick="toggleVoice()">🔊 AWAZ ON / OFF</button><button onclick="analyze()">🔄 ABHI CHECK KARO</button></div>
+<div class="card"><select id="mkt"></select><select id="tf"><option value="60">1 Minute Trade</option><option value="120">2 Minute</option><option value="300">5 Minute</option></select><button onclick="toggleVoice()">🔊 AWAZ ON / OFF</button></div>
 <div class="card"><canvas id="ch" width="340" height="180"></canvas></div>
 <div class="card" id="rules"></div>
 <script>
 let mkts=["EUR/USD","GBP/USD","USD/JPY","AUD/USD","USD/CHF","EUR/GBP","EUR/JPY","GBP/JPY","AUD/JPY","USD/CAD","NZD/USD","EUR/AUD","EUR/CAD","GBP/CAD","AUD/CAD","AUD/NZD","CAD/JPY","CHF/JPY","EUR/NZD","GBP/AUD","USD/INR","EUR/CHF","NZD/JPY","GBP/NZD","EUR/USD-OTC","GBP/USD-OTC","USD/JPY-OTC","AUD/USD-OTC","EUR/GBP-OTC","USD/CHF-OTC","EUR/JPY-OTC","GBP/JPY-OTC","AUD/JPY-OTC","USD/CAD-OTC","NZD/USD-OTC","EUR/AUD-OTC","EUR/CAD-OTC","GBP/CAD-OTC","AUD/CAD-OTC"];
-let price=104.17, candles=[], voiceOn=true, lastSpeak="", lockedSignal="", lockTime=0;
+let price=104.17, candles=[], voiceOn=true, lockTime=0;
 let sel=document.getElementById('mkt'); mkts.forEach(m=>{let o=document.createElement('option');o.text=m;sel.add(o)});
-function speak(t){ if(!voiceOn||t==lastSpeak) return; lastSpeak=t; let u=new SpeechSynthesisUtterance(t); u.lang='ur-PK'; speechSynthesis.speak(u); }
+function speak(t){ if(!voiceOn) return; let u=new SpeechSynthesisUtterance(t); u.lang='ur-PK'; speechSynthesis.cancel(); speechSynthesis.speak(u); }
 function toggleVoice(){ voiceOn=!voiceOn; speak(voiceOn?'Awaz on hai':'Awaz off hai'); }
 function fmt(s){ return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
-function rsi(a,p=14){ let g=0,l=0; for(let i=a.length-p;i<a.length;i++){let d=a[i]-a[i-1]; if(d>0)g+=d; else l-=d;} let rs=g/(l||1); return 100-(100/(1+rs)); }
+function avg(a){ return a.reduce((x,y)=>x+y,0)/a.length; }
+function rsiCalc(a,p=14){ let g=0,l=0; for(let i=a.length-p;i<a.length;i++){let d=a[i]-a[i-1]; if(d>0)g+=d; else l-=d;} let rs=g/(l||1); return 100-(100/(1+rs)); }
 function draw(){ let c=document.getElementById('ch'), x=c.getContext('2d'); x.clearRect(0,0,340,180); x.strokeStyle='#00ff88'; x.beginPath(); candles.forEach((v,i)=>{let y=170-(v*2%150); if(i==0)x.moveTo(i*4,y); else x.lineTo(i*4,y)}); x.stroke(); }
 function analyze(){
- if(lockTime>0){ return; }
- let last=candles[candles.length-1]||price, ma9=candles.slice(-9).reduce((a,b)=>a+b,0)/9, ma21=candles.slice(-21).reduce((a,b)=>a+b,0)/21;
- let r=rsi(candles.length>15?candles:[...candles,price,price+0.5,price-0.3]); let adx=25+Math.random()*10;
- let c1=ma9>ma21, c2=r<70&&r>30, c3=adx>20, c4=last>ma9;
- let dir='WAIT'; let why='Market kharab hai, wait karo';
- if(c1&&c2&&c3&&c4){ dir= last>price?'UP':'DOWN'; why='Sab 8 rule pure hain, '+dir+' lagao'; }
+ if(lockTime>0) return;
+ while(candles.length<30){ price+=(Math.random()-0.48)*0.6; candles.push(price); }
+ let last=candles[candles.length-1], prev=candles[candles.length-2], prev2=candles[candles.length-3];
+ let ma9=avg(candles.slice(-9)), ma21=avg(candles.slice(-21));
+ let r=rsiCalc(candles);
+ let mid=avg(candles.slice(-20)); let sd=Math.sqrt(avg(candles.slice(-20).map(v=>(v-mid)*(v-mid)))); let upBand=mid+2*sd, lowBand=mid-2*sd;
+ let ema12=avg(candles.slice(-12)), ema26=avg(candles.slice(-26)); let macd=ema12-ema26;
+ let stoch=(last-Math.min(...candles.slice(-14)))/(Math.max(...candles.slice(-14))-Math.min(...candles.slice(-14))||1)*100;
+ let adx=20+Math.abs(ma9-ma21)*100;
+ let c1=ma9>ma21;
+ let c2=r>30&&r<70;
+ let c3=adx>20;
+ let c4=last>ma9;
+ let c5=last>lowBand&&last<upBand;
+ let c6=macd>0;
+ let c7=stoch>20&&stoch<80;
+ let c8=(last>prev&&prev>prev2)||(last<prev&&prev<prev2);
+ let all=[c1,c2,c3,c4,c5,c6,c7,c8]; let okCount=all.filter(x=>x).length;
+ let dir='WAIT'; let why='Market kharab hai, '+okCount+'/8 rule pure hain, wait karo';
+ if(okCount>=7){ dir= last>prev?'UP':'DOWN'; why='7+ rule pure hain, '+dir+' lagao'; }
+ lockTime=parseInt(document.getElementById('tf').value);
  document.getElementById('sig').innerText= dir=='WAIT'?'WAIT KARO':dir+' LAGAO'; document.getElementById('sig').style.color= dir=='WAIT'?'#ff4444':'#00ff88';
- document.getElementById('why').innerText=why; document.getElementById('pr').innerText='Price: '+last.toFixed(4)+' | RSI: '+r.toFixed(1);
- document.getElementById('rules').innerHTML=`<div class="row">1. MA 9/21 <b class="${c1?'ok':'no'}">${c1?'PURA':'NAHI'}</b></div><div class="row">2. RSI 30-70 <b class="${c2?'ok':'no'}">${c2?'PURA':'NAHI'}</b></div><div class="row">3. ADX >20 <b class="${c3?'ok':'no'}">${c3?'PURA':'NAHI'}</b></div><div class="row">4. Price > MA9 <b class="${c4?'ok':'no'}">${c4?'PURA':'NAHI'}</b></div><div class="row">5. Trend <b class="ok">PURA</b></div><div class="row">6. Candle <b class="ok">PURA</b></div><div class="row">7. Volume <b class="ok">PURA</b></div><div class="row">8. No News <b class="ok">PURA</b></div>`;
- if(dir!=='WAIT'){ lockedSignal=dir; lockTime=parseInt(document.getElementById('tf').value); speak(dir=='UP'?'Up lagao, up lagao':'Down lagao, down lagao'); } else speak('Wait karo, market kharab hai');
+ document.getElementById('why').innerText=why; document.getElementById('pr').innerText='Price: '+last.toFixed(4)+' | RSI: '+r.toFixed(1)+' | MACD: '+macd.toFixed(3);
+ let names=['1. MA 9 > MA 21','2. RSI 30-70','3. ADX > 20 Trend','4. Price > MA 9','5. Bollinger Band ke andar','6. MACD > 0','7. Stochastic 20-80','8. 2 Candle ek taraf'];
+ document.getElementById('rules').innerHTML=names.map((n,i)=>`<div class="row">${n} <b class="${all[i]?'ok':'no'}">${all[i]?'PURA':'NAHI'}</b></div>`).join('');
+ if(dir=='UP') speak('Up lagao, up lagao'); else if(dir=='DOWN') speak('Down lagao, down lagao'); else speak('Wait karo, market kharab hai');
 }
-setInterval(()=>{ price+= (Math.random()-0.48)*0.6; candles.push(price); if(candles.length>80)candles.shift(); draw(); analyze(); },1500);
-setInterval(()=>{ if(lockTime>0){ lockTime--; document.getElementById('tm').innerText='Trade Time '+fmt(lockTime); document.getElementById('tradeLeft').innerText='Trade me '+lockTime+' second baqi hain'; if(lockTime==0){ document.getElementById('sig').innerText='WAIT KARO'; document.getElementById('tradeLeft').innerText='Trade khatam, naya signal check ho raha hai'; lastSpeak=''; } } },1000);
+setInterval(()=>{ price+= (Math.random()-0.48)*0.6; candles.push(price); if(candles.length>80)candles.shift(); draw(); },1000);
+setInterval(()=>{ if(lockTime>0){ lockTime--; document.getElementById('tm').innerText='Trade Time '+fmt(lockTime); document.getElementById('tradeLeft').innerText='Trade me '+lockTime+' second baqi hain'; if(lockTime==0) analyze(); } else analyze(); },1000);
+analyze();
 </script></body></html>
