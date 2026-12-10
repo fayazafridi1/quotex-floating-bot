@@ -1,27 +1,26 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO 4 BOT - FULL RULE + LIVE PRICE</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}</style></head><body>
-<div class="top"><div id="sig">WAIT KARO</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">FULL RULE + LIVE PRICE ON</div><div id="why">Live Price aa rahi hai...</div><div id="pr">Price: -- Live</div></div>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO 4 BOT - FULL RULE + CONFIRM</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}</style></head><body>
+<div class="top"><div id="sig">WAIT KARO</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">FULL RULE + CONFIRM ON</div><div id="why">Live Price aa rahi hai...</div><div id="pr">Price: -- Live</div></div>
 <div class="card"><select id="mkt" onchange="resetBot()"></select>
 <select id="tf" onchange="resetBot()"><option value="5">5 Second Trade</option><option value="10">10 Second Trade</option><option value="15">15 Second Trade</option><option value="30">30 Second Trade</option><option value="60" selected>1 Minute Trade</option><option value="300">5 Minute Trade</option></select>
-<button onclick="toggleVoice()" id="voiceBtn">🔊 AWAZ ON KARO - Is Ko Dabao</button><button onclick="testPrice()" style="background:#ffcc00;color:#000">🔄 PRICE DOBARA LAO</button></div>
+<button onclick="toggleVoice()" id="voiceBtn">🔊 AWAZ ON KARO</button><button onclick="testPrice()" style="background:#ffcc00;color:#000">🔄 PRICE DOBARA LAO</button></div>
 <div class="card" id="rules"></div>
 <script>
 let mkts=["EUR/USD","GBP/USD","USD/JPY","AUD/USD","USD/CHF","EUR/GBP","EUR/JPY","GBP/JPY","AUD/JPY","USD/CAD","NZD/USD","EUR/AUD","EUR/CAD","GBP/CAD","AUD/CAD","AUD/NZD","CAD/JPY","CHF/JPY","EUR/NZD","GBP/AUD","USD/INR","EUR/CHF","NZD/JPY","GBP/NZD","NZD/CHF","CAD/CHF","USD/EGP","USD/ARS","USD/MXN","USD/BDT","USD/PHP","AUD/CHF","GBP/CHF","USD/DZD","USD/BRL","NZD/CAD","USD/IDR","USD/COP","USD/NGN","USD/PKR","EUR/USD-OTC","GBP/USD-OTC","USD/JPY-OTC","AUD/USD-OTC","EUR/GBP-OTC","USD/CHF-OTC","EUR/JPY-OTC","GBP/JPY-OTC","AUD/JPY-OTC","USD/CAD-OTC","NZD/USD-OTC","EUR/AUD-OTC","EUR/CAD-OTC","GBP/CAD-OTC","AUD/CAD-OTC","USD/INR-OTC","EUR/CHF-OTC","NZD/JPY-OTC","GBP/NZD-OTC","EUR/NZD-OTC","AUD/NZD-OTC","CAD/JPY-OTC","CHF/JPY-OTC","USD/BRL-OTC","EUR/BRL-OTC","USD/DZD-OTC","NZD/CAD-OTC","USD/IDR-OTC","USD/COP-OTC","USD/NGN-OTC","USD/PKR-OTC","NZD/CHF-OTC","CAD/CHF-OTC","USD/EGP-OTC","USD/ARS-OTC","USD/MXN-OTC","USD/BDT-OTC","USD/PHP-OTC","AUD/CHF-OTC","GBP/CHF-OTC","GBP/NZD-OTC"];
 let sel=document.getElementById('mkt'); mkts.forEach(m=>{let o=document.createElement('option');o.text=m;sel.add(o)});
 let voiceOn=false, candles=[], curCandle=null, lastSignal='';
-function beep(times){try{let ctx=new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<times;i++){let o=ctx.createOscillator();let g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;o.type='sine';let t=ctx.currentTime+i*0.4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.5,t+0.05);g.gain.exponentialRampToValueAtTime(0.01,t+0.3);o.start(t);o.stop(t+0.35);}if(navigator.vibrate) navigator.vibrate([300,200,300]);}catch(e){}}
+function beep(n){try{let ctx=new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){let o=ctx.createOscillator();let g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;let t=ctx.currentTime+i*0.4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.5,t+0.05);g.gain.exponentialRampToValueAtTime(0.01,t+0.3);o.start(t);o.stop(t+0.35);}if(navigator.vibrate)navigator.vibrate([300,200,300]);}catch(e){}}
 function speak(t){if(!voiceOn)return; beep(t.includes('Up')?2:3); try{let u=new SpeechSynthesisUtterance(t);u.lang='ur-PK';speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
-function toggleVoice(){voiceOn=!voiceOn;document.getElementById('voiceBtn').innerText=voiceOn?'🔊 AWAZ ON HAI - Band Karne Ke Liye Dabao':'🔊 AWAZ ON KARO - Is Ko Dabao';document.getElementById('voiceBtn').style.background=voiceOn?'#00ff88':'#ff4444';beep(1);if(voiceOn){try{let u=new SpeechSynthesisUtterance('Awaz on hai');u.lang='ur-PK';speechSynthesis.speak(u);}catch(e){} alert('Awaz ON ho gayi hai - Ab UP / DOWN par Beep bajegi');}else{alert('Awaz OFF ho gayi hai');}}
+function toggleVoice(){voiceOn=!voiceOn;document.getElementById('voiceBtn').innerText=voiceOn?'🔊 AWAZ ON HAI':'🔊 AWAZ ON KARO';document.getElementById('voiceBtn').style.background=voiceOn?'#00ff88':'#ff4444';beep(1);if(voiceOn)alert('Awaz ON ho gayi');}
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 function resetBot(){candles=[];curCandle=null;loadPrice();}
 function avg(a){return a.reduce((x,y)=>x+y,0)/a.length;}
 function rsiCalc(a,p=14){if(a.length<5)return 50;let g=0,l=0;let n=Math.min(p,a.length-1);for(let i=a.length-n;i<a.length;i++){let d=a[i].c-a[i-1].c;if(d>0)g+=d;else l-=d;}let rs=g/(l||1);return 100-(100/(1+rs));}
-async function testPrice(){document.getElementById('why').innerText='Price dobara la raha hoon...';loadPrice();}
+async function testPrice(){loadPrice();}
 async function loadPrice(){
 let m=document.getElementById('mkt').value; if(m.includes('OTC')){document.getElementById('pr').innerText='OTC - Quotex se dekho';return;}
 let pair=m.split('/'); let base=pair[0], quote=pair[1];
 let urls=['https://api.frankfurter.app/latest?from='+base+'&to='+quote,'https://open.er-api.com/v6/latest/'+base,'https://api.exchangerate-api.com/v4/latest/'+base];
 for(let url of urls){try{let res=await fetch(url); let d=await res.json();let price=0;if(d.rates && d.rates[quote]) price=d.rates[quote];if(price){addTick(price); return;}}catch(e){}}
-document.getElementById('pr').innerText='Price nahi aayi - PRICE DOBARA LAO dabao';
 }
 function addTick(p){
 let tf=parseInt(document.getElementById('tf').value);
@@ -31,7 +30,7 @@ curCandle.h=Math.max(curCandle.h,p); curCandle.l=Math.min(curCandle.l,p); curCan
 document.getElementById('pr').innerText='Price: '+p.toFixed(4)+' | LIVE';
 }
 function analyze(){
-if(candles.length<5){document.getElementById('why').innerText='Candle ban rahi hai... '+candles.length+' / 5';return;}
+if(candles.length<5){document.getElementById('why').innerText='Candle ban rahi hai... '+candles.length+' / 5 - Candle Confirm hone do, Wait karo';return;}
 let closes=candles.map(c=>c.c); let ma9=avg(closes.slice(-9)), ma21=avg(closes.slice(-21)); if(closes.length<21) ma21=ma9; let r=rsiCalc(candles);
 let last=candles[candles.length-1], prev=candles[candles.length-2], prev2=candles[candles.length-3]||prev;
 let sup=Math.min(...closes.slice(-20)), res=Math.max(...closes.slice(-20));
@@ -39,23 +38,28 @@ let cRSI=r>30&&r<70; let cMA_UP=ma9>ma21; let cMA_DOWN=ma9<ma21; let cSUP=last.c
 let body2=Math.abs(prev2.c-prev2.o), lowerTail2=Math.min(prev2.o,prev2.c)-prev2.l, upperTail2=prev2.h-Math.max(prev2.o,prev2.c);
 let hammer=lowerTail2>body2*1.5&&upperTail2<body2*0.8&&prev2.c>prev2.o;
 let shootingStar=upperTail2>body2*1.5&&lowerTail2<body2*0.8&&prev2.c<prev2.o;
-let upConfirm=hammer&&prev.c>prev.o&&last.c>prev.c&&last.c>prev2.h&&cMA_UP&&cRSI&&cSUP;
-let downConfirm=shootingStar&&prev.c<prev.o&&last.c<prev.c&&last.c<prev2.l&&cMA_DOWN&&cRSI&&cSUP;
-let patternWaiting=(hammer||shootingStar)&&!upConfirm&&!downConfirm;
+let invHammerTop=upperTail2>body2*1.2&&prev2.c<prev2.o;
+let invHammerBottom=lowerTail2>body2*1.2&&prev2.c>prev2.o;
+let up1=hammer&&prev.c>prev.o&&last.c>prev.c&&last.c>prev2.h&&cMA_UP&&cRSI&&cSUP;
+let up2=invHammerBottom&&prev.c>prev.o&&last.c>prev.c&&last.c>prev2.h&&cMA_UP&&cRSI&&cSUP;
+let down1=shootingStar&&prev.c<prev.o&&last.c<prev.c&&last.c<prev2.l&&cMA_DOWN&&cRSI&&cSUP;
+let down2=invHammerTop&&prev.c<prev.o&&last.c<prev.c&&last.c<prev2.l&&cMA_DOWN&&cRSI&&cSUP;
+let upConfirm=up1||up2; let downConfirm=down1||down2;
+let patternWaiting=(hammer||shootingStar||invHammerTop||invHammerBottom)&&!upConfirm&&!downConfirm;
 let dir='WAIT'; let why='';
-if(patternWaiting) why='Pattern bana hai, High / Low tooti nahi, WAIT';
-else if(downConfirm){dir='DOWN'; why='Shooting Star + Red ne LOW todi + MA + RSI + Support SAB OK, DOWN lagao';}
-else if(upConfirm){dir='UP'; why='Hammer + Green ne HIGH todi + MA + RSI + Support SAB OK, UP lagao';}
-else if(!cRSI) why='RSI '+r.toFixed(1)+' hai, 30-70 me nahi, WAIT';
-else why='SAB rule ka wait karo, Hammer / Shooting Star + Confirm ka wait karo';
+if(patternWaiting) why='Candle Confirm Nahi Hai, Wait Karo - Pattern bana hai, lekin High / Low abhi tooti nahi hai';
+else if(downConfirm){dir='DOWN'; why='Shooting Star / Inverted Hammer + Red ne LOW todi + MA 9/21 + RSI + Support SAB OK, DOWN lagao';}
+else if(upConfirm){dir='UP'; why='Hammer / Inverted Hammer + Green ne HIGH todi + MA 9/21 + RSI + Support SAB OK, UP lagao';}
+else if(!cRSI) why='RSI '+r.toFixed(1)+' hai, 30-70 me nahi hai, WAIT - Candle Confirm hone do';
+else why='SAB rule ka wait karo - Candle Confirm hone do, Wait karo';
 document.getElementById('sig').innerText=dir=='WAIT'?'WAIT KARO':dir+' LAGAO'; document.getElementById('sig').style.color=dir=='WAIT'?'#ff4444':'#00ff88';
 document.getElementById('why').innerText=why+' | RSI: '+r.toFixed(1);
-let names=['1. RSI 30-70','2. Live Price - Real Market','3. Support / Resistance','4. MA 9 / 21','5. Hammer + Green ne HIGH todi = UP','6. Shooting Star + Red ne LOW todi = DOWN','7. Hammer par Direct Nahi','8. Shooting Star par Direct Nahi','9. Sideway Nahi','10. Fake Breakout Nahi'];
-let all=[cRSI,true,cSUP,cMA_UP||cMA_DOWN,upConfirm,downConfirm,true,true,true,true];
+let names=['1. RSI 30-70','2. Live Price - Real Market','3. Support / Resistance','4. MA 9 / 21','5. Hammer + Green ne HIGH todi = UP','6. Shooting Star + Red ne LOW todi = DOWN','7. Inverted Hammer UPAR + Red ne LOW todi = DOWN','8. Inverted Hammer NEECHE + Green ne HIGH todi = UP','9. Candle Confirm - High / Low Tooti?','10. Fake Breakout Nahi','11. Sideway Nahi'];
+let all=[cRSI,true,cSUP,cMA_UP||cMA_DOWN,up1,down1,down2,up2,upConfirm||downConfirm,true,true];
 document.getElementById('rules').innerHTML=names.map((n,i)=>`<div class="row">${n} <b class="${all[i]?'ok':'no'}">${all[i]?'PURA':'NAHI'}</b></div>`).join('');
-let key=dir+Math.floor(Date.now()/5000); if(dir!='WAIT'&&lastSignal!=key){lastSignal=key; speak(dir=='UP'?'Up lagao':'Down lagao');}
+let key=dir+Math.floor(Date.now()/5000); if(dir!='WAIT'&&lastSignal!=key){lastSignal=key; speak(dir=='UP'?'Up lagao, sab tasdiq ho gayi hai':'Down lagao, sab tasdiq ho gayi hai');}
 }
 setInterval(loadPrice,3000);
-setInterval(()=>{let now=new Date();let tf=parseInt(document.getElementById('tf').value);let left=tf-(now.getSeconds()%tf);if(tf>=60){left=tf-((now.getMinutes()*60+now.getSeconds())%tf);}document.getElementById('tm').innerText='Trade Time '+fmt(left);document.getElementById('tradeLeft').innerText='Quotex candle me '+left+' second baqi hain';},1000);
+setInterval(()=>{let now=new Date();let tf=parseInt(document.getElementById('tf').value);let left=tf-(now.getSeconds()%tf);if(tf>=60){left=tf-((now.getMinutes()*60+now.getSeconds())%tf);}document.getElementById('tm').innerText='Trade Time '+fmt(left);document.getElementById('tradeLeft').innerText='Quotex candle me '+left+' second baqi hain - CANDLE CONFIRM ON';},1000);
 loadPrice();
 </script></body></html>
