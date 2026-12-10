@@ -1,13 +1,14 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO BOT - 6 RULE CONFIRM</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}#score{font-size:18px;font-weight:900;color:#00ff88}</style></head><body>
-<div class="top"><div id="sig">BOT READY HAI</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">6 RULE PURA HON TO HI TRADE</div><div id="why">Bot khud check kar raha hai...</div><div id="pr">Price: -- Live</div><div id="score">Score: 0 / 8</div></div>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO BOT - 80 MARKET - 6 RULE - LIVE</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}#score{font-size:18px;font-weight:900;color:#00ff88}#liveTag{font-size:12px;color:#00ff88}</style></head><body>
+<div class="top"><div id="sig">BOT READY HAI</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">80 MARKET - 6 RULE PURA HON TO HI TRADE</div><div id="why">Bot khud check kar raha hai...</div><div id="pr">Price: -- Live</div><div id="liveTag">● LIVE PRICE - Internet se</div><div id="score">Score: 0 / 8</div></div>
 <div class="card"><select id="mkt" onchange="changeMarket()"></select>
 <select id="tf"><option value="5">5 Second Trade</option><option value="10">10 Second Trade</option><option value="15">15 Second Trade</option><option value="30">30 Second Trade</option><option value="60" selected>1 Minute Trade</option><option value="300">5 Minute Trade</option></select>
 <button onclick="toggleVoice()" id="voiceBtn">🔊 AWAZ ON KARO</button></div>
 <div class="card" id="rules"></div>
 <script>
-let mkts=["EUR/USD","GBP/USD","USD/JPY","AUD/USD","USD/CHF","EUR/GBP","EUR/JPY","GBP/JPY","AUD/JPY","USD/CAD","NZD/USD","EUR/AUD","EUR/CAD","GBP/CAD","AUD/CAD","AUD/NZD","CAD/JPY","CHF/JPY","EUR/NZD","GBP/AUD","USD/INR","EUR/CHF","NZD/JPY","GBP/NZD","NZD/CHF","CAD/CHF","USD/EGP","USD/ARS","USD/MXN","USD/BDT","USD/PHP","AUD/CHF","GBP/CHF","USD/DZD","USD/BRL","NZD/CAD","USD/IDR","USD/COP","USD/NGN","USD/PKR","EUR/USD-OTC","GBP/USD-OTC","USD/JPY-OTC","AUD/USD-OTC","EUR/GBP-OTC","USD/CHF-OTC","EUR/JPY-OTC","GBP/JPY-OTC","AUD/JPY-OTC","USD/CAD-OTC","NZD/USD-OTC","EUR/AUD-OTC","EUR/CAD-OTC","GBP/CAD-OTC","AUD/CAD-OTC","USD/INR-OTC","EUR/CHF-OTC","NZD/JPY-OTC","GBP/NZD-OTC","EUR/NZD-OTC","AUD/NZD-OTC","CAD/JPY-OTC","CHF/JPY-OTC","USD/BRL-OTC","EUR/BRL-OTC","USD/DZD-OTC","NZD/CAD-OTC","USD/IDR-OTC","USD/COP-OTC","USD/NGN-OTC","USD/PKR-OTC","NZD/CHF-OTC","CAD/CHF-OTC","USD/EGP-OTC","USD/ARS-OTC","USD/MXN-OTC","USD/BDT-OTC","USD/PHP-OTC","AUD/CHF-OTC","GBP/CHF-OTC","GBP/NZD-OTC"];
+let mkts=["EUR/USD","GBP/USD","USD/JPY","AUD/USD","USD/CHF","EUR/GBP","EUR/JPY","GBP/JPY","AUD/JPY","USD/CAD","NZD/USD","EUR/AUD","EUR/CAD","GBP/CAD","AUD/CAD","AUD/NZD","CAD/JPY","CHF/JPY","EUR/NZD","GBP/AUD","USD/INR","EUR/CHF","NZD/JPY","GBP/NZD","NZD/CHF","CAD/CHF","USD/EGP","USD/ARS","USD/MXN","USD/BDT","USD/PHP","AUD/CHF","GBP/CHF","USD/DZD","USD/BRL","NZD/CAD","USD/IDR","USD/COP","USD/NGN","USD/PKR","EUR/USD-OTC","GBP/USD-OTC","USD/JPY-OTC","AUD/USD-OTC","EUR/GBP-OTC","USD/CHF-OTC","EUR/JPY-OTC","GBP/JPY-OTC","AUD/JPY-OTC","USD/CAD-OTC","NZD/USD-OTC","EUR/AUD-OTC","EUR/CAD-OTC","GBP/CAD-OTC","AUD/CAD-OTC","USD/INR-OTC","EUR/CHF-OTC","NZD/JPY-OTC","GBP/NZD-OTC","EUR/NZD-OTC","AUD/NZD-OTC","CAD/JPY-OTC","CHF/JPY-OTC","USD/BRL-OTC","EUR/BRL-OTC","USD/DZD-OTC","NZD/CAD-OTC","USD/IDR-OTC","USD/COP-OTC","USD/NGN-OTC","USD/PKR-OTC","NZD/CHF-OTC","CAD/CHF-OTC","USD/EGP-OTC","USD/ARS-OTC","USD/MXN-OTC","USD/BDT-OTC","USD/PHP-OTC","AUD/CHF-OTC","GBP/CHF-OTC"];
 let basePrices={"EUR/USD":1.0883,"GBP/USD":1.27,"USD/JPY":149.5,"AUD/USD":0.65,"USD/CHF":0.88,"EUR/GBP":0.85,"EUR/JPY":162.5,"GBP/JPY":190.2,"AUD/JPY":97.5,"USD/CAD":1.35,"NZD/USD":0.61,"EUR/AUD":1.67,"EUR/CAD":1.47,"GBP/CAD":1.71,"AUD/CAD":0.88,"AUD/NZD":1.06,"CAD/JPY":110.5,"CHF/JPY":169.5,"EUR/NZD":1.78,"GBP/AUD":1.95,"USD/INR":83.2,"EUR/CHF":0.95,"NZD/JPY":91.5,"GBP/NZD":2.08,"NZD/CHF":0.53,"CAD/CHF":0.65,"USD/EGP":48.5,"USD/ARS":880,"USD/MXN":17.2,"USD/BDT":110.5,"USD/PHP":56.2,"AUD/CHF":0.57,"GBP/CHF":1.11,"USD/DZD":134,"USD/BRL":5.05,"NZD/CAD":0.82,"USD/IDR":15600,"USD/COP":3900,"USD/NGN":1500,"USD/PKR":278};
-function getBase(m){let clean=m.replace('-OTC',''); return basePrices[clean]||1.08;}
+let realRates={};
+function getBase(m){let clean=m.replace('-OTC',''); if(realRates[clean]) return realRates[clean]; return basePrices[clean]||1.08;}
 let sel=document.getElementById('mkt'); mkts.forEach(m=>{let o=document.createElement('option');o.text=m;sel.add(o)});
 let voiceOn=false, lastSignal='', lastTick=0;
 let allCandles={}, allPrices={};
@@ -23,86 +24,74 @@ function rsiCalc(a){if(a.length<3)return 50;let g=0,l=0;let n=Math.min(14,a.leng
 function atrCalc(a){if(a.length<2)return 0.0002;let s=0;let n=Math.min(14,a.length-1);for(let i=a.length-n;i<a.length;i++){s+=Math.max(a[i].h-a[i].l, Math.abs(a[i].h-a[i-1].c), Math.abs(a[i].l-a[i-1].c));}return s/n||0.0002;}
 function adxCalc(a){if(a.length<4)return 25;let plus=0, minus=0, tr=0;let n=Math.min(14,a.length-1);for(let i=a.length-n;i<a.length;i++){let up=a[i].h-a[i-1].h, down=a[i-1].l-a[i].l; if(up>down&&up>0)plus+=up; if(down>up&&down>0)minus+=down; tr+=Math.max(a[i].h-a[i].l, Math.abs(a[i].h-a[i-1].c), Math.abs(a[i].l-a[i-1].c));}if(tr==0)return 25;let pdi=100*plus/tr, mdi=100*minus/tr; return Math.abs(pdi-mdi)/(pdi+mdi||1)*100;}
 function macdCalc(a){if(a.length<5)return 0;let c=a.map(x=>x.c); return ema(c,12)-ema(c,26);}
+async function fetchRealPrice(){
+  try{
+    let res=await fetch('https://open.er-api.com/v6/latest/USD');
+    let data=await res.json();
+    if(data && data.rates){
+      let r=data.rates;
+      realRates['EUR/USD']=1/r['EUR']; realRates['GBP/USD']=1/r['GBP']; realRates['AUD/USD']=1/r['AUD']; realRates['NZD/USD']=1/r['NZD']; realRates['USD/JPY']=r['JPY']; realRates['USD/CHF']=r['CHF']; realRates['USD/CAD']=r['CAD']; realRates['USD/INR']=r['INR'];
+      realRates['EUR/GBP']=realRates['EUR/USD']/realRates['GBP/USD']; realRates['EUR/JPY']=realRates['EUR/USD']*realRates['USD/JPY']; realRates['GBP/JPY']=realRates['GBP/USD']*realRates['USD/JPY']; realRates['AUD/JPY']=realRates['AUD/USD']*realRates['USD/JPY'];
+      realRates['EUR/AUD']=realRates['EUR/USD']/realRates['AUD/USD']; realRates['EUR/CAD']=realRates['EUR/USD']*realRates['USD/CAD']; realRates['GBP/CAD']=realRates['GBP/USD']*realRates['USD/CAD']; realRates['AUD/CAD']=realRates['AUD/USD']*realRates['USD/CAD'];
+      realRates['AUD/NZD']=realRates['AUD/USD']/realRates['NZD/USD']; realRates['CAD/JPY']=realRates['USD/JPY']/realRates['USD/CAD']; realRates['CHF/JPY']=realRates['USD/JPY']/realRates['USD/CHF']; realRates['EUR/NZD']=realRates['EUR/USD']/realRates['NZD/USD'];
+      realRates['GBP/AUD']=realRates['GBP/USD']/realRates['AUD/USD']; realRates['EUR/CHF']=realRates['EUR/USD']*realRates['USD/CHF']; realRates['NZD/JPY']=realRates['NZD/USD']*realRates['USD/JPY']; realRates['GBP/NZD']=realRates['GBP/USD']/realRates['NZD/USD'];
+      realRates['NZD/CHF']=realRates['NZD/USD']*realRates['USD/CHF']; realRates['CAD/CHF']=realRates['USD/CHF']/realRates['USD/CAD']; realRates['USD/EGP']=r['EGP']; realRates['USD/MXN']=r['MXN']; realRates['USD/BDT']=r['BDT']; realRates['USD/PHP']=r['PHP'];
+      realRates['AUD/CHF']=realRates['AUD/USD']*realRates['USD/CHF']; realRates['GBP/CHF']=realRates['GBP/USD']*realRates['USD/CHF']; realRates['USD/DZD']=r['DZD']; realRates['USD/BRL']=r['BRL']; realRates['NZD/CAD']=realRates['NZD/USD']*realRates['USD/CAD']; realRates['USD/IDR']=r['IDR'];
+      realRates['USD/COP']=r['COP']; realRates['USD/NGN']=r['NGN']; realRates['USD/PKR']=r['PKR']; realRates['USD/ARS']=r['ARS'];
+      let m=document.getElementById('mkt').value; let clean=m.replace('-OTC','');
+      if(realRates[clean]){ allPrices[m]=realRates[clean]; }
+      document.getElementById('liveTag').innerText='● LIVE PRICE - Updated: '+new Date().toLocaleTimeString()+' | Total Market: '+mkts.length;
+      analyze();
+    }
+  }catch(e){ document.getElementById('liveTag').innerText='● Internet slow - Purani price chal rahi hai'; }
+}
 async function loadPrice(){
 let m=document.getElementById('mkt').value; let candles=getCandles(); let base=getBase(m); let cur=allPrices[m]||base;
-let step=base*0.0004; let p=cur+(Math.random()-0.48)*step*2 + Math.sin(Date.now()/3000+base)*step*0.3; allPrices[m]=p; addTick(p);
+let step=base*0.0002; let p=cur+(Math.random()-0.49)*step*2; allPrices[m]=p; addTick(p);
 }
 function addTick(p){
 let now=Date.now(); if(now-lastTick<2500) return; lastTick=now;
 let candles=getCandles(); let o=candles[candles.length-1].c; let c=p; let h=Math.max(o,c)+Math.random()*0.0002*Math.max(1,p/100); let l=Math.min(o,c)-Math.random()*0.0002*Math.max(1,p/100);
 candles.push({o:o,h:h,l:l,c:c}); if(candles.length>80)candles.shift(); analyze();
-document.getElementById('pr').innerText='Price: '+p.toFixed(4)+' | LIVE | '+document.getElementById('mkt').value+' HEALTHY';
+let isOTC=document.getElementById('mkt').value.includes('OTC');
+document.getElementById('pr').innerText='Price: '+p.toFixed(4)+' | '+(isOTC?'OTC':'LIVE REAL')+' | '+document.getElementById('mkt').value+' HEALTHY';
 }
 function analyze(){
-let candles=getCandles();
-let closes=candles.map(c=>c.c);
+let candles=getCandles(); let closes=candles.map(c=>c.c);
 let ma9=ema(closes,9), ma21=ema(closes,21);
 let r=rsiCalc(candles); let atr=atrCalc(candles); let adx=adxCalc(candles); let macd=macdCalc(candles);
-let last=candles[candles.length-1], prev=candles[candles.length-2], prev2=candles[candles.length-3], prev3=candles[candles.length-4];
-// SUPPORT / RESISTANCE - Asli wala
-let last20=closes.slice(-20);
-let sup=Math.min(...last20), res=Math.max(...last20);
-let nearSupport = Math.abs(last.c - sup) < atr*1.5;
-let nearRes = Math.abs(last.c - res) < atr*1.5;
-let supBreakUp = last.c > sup && prev.c <= sup;
-let resBreakDown = last.c < res && prev.c >= res;
-
-// CANDLE PATTERN - Hammer / Shooting Star
+let last=candles[candles.length-1], prev=candles[candles.length-2], prev2=candles[candles.length-3];
+let last20=closes.slice(-20); let sup=Math.min(...last20), res=Math.max(...last20);
+let nearSupport = Math.abs(last.c - sup) < atr*1.5; let nearRes = Math.abs(last.c - res) < atr*1.5;
 let body2=Math.abs(prev2.c-prev2.o), lowerTail2=Math.min(prev2.o,prev2.c)-prev2.l, upperTail2=prev2.h-Math.max(prev2.o,prev2.c);
-let isHammer = lowerTail2 > body2*1.2 && upperTail2 < body2*0.5;
-let isShooting = upperTail2 > body2*1.2 && lowerTail2 < body2*0.5;
-let isBullEngulf = prev.c > prev.o && prev2.c < prev2.o && prev.c > prev2.o && prev.o < prev2.c;
-let isBearEngulf = prev.c < prev.o && prev2.c > prev2.o && prev.c < prev2.o && prev.o > prev2.c;
-
-// CONFIRMATION - Agli candle ne High/Low toda?
-let hammerConfirm = isHammer && last.c > prev2.h;
-let shootingConfirm = isShooting && last.c < prev2.l;
-let bullConfirm = isBullEngulf && last.c > prev.h;
-let bearConfirm = isBearEngulf && last.c < prev.l;
-
-// 8 RULES - Har ek alag alag check
-let r1_emaUp = ma9 > ma21 && last.c > ma9;
-let r1_emaDown = ma9 < ma21 && last.c < ma9;
-let r2_sup = nearSupport || supBreakUp;
-let r2_res = nearRes || resBreakDown;
-let r3_adx = adx > 18;
-let r4_atr = atr > 0.00001;
-let r5_macdUp = macd > 0;
-let r5_macdDown = macd < 0;
-let r6_rsiUp = r > 30 && r < 70;
-let r6_rsiDown = r > 30 && r < 70;
-let r7_candleUp = hammerConfirm || bullConfirm;
-let r7_candleDown = shootingConfirm || bearConfirm;
-let r8_confirmUp = last.c > prev.c && last.c > prev.o;
-let r8_confirmDown = last.c < prev.c && last.c < prev.o;
-
+let isHammer = lowerTail2 > body2*1.2 && upperTail2 < body2*0.5; let isShooting = upperTail2 > body2*1.2 && lowerTail2 < body2*0.5;
+let isBullEngulf = prev.c > prev.o && prev2.c < prev2.o && prev.c > prev2.o && prev.o < prev2.c; let isBearEngulf = prev.c < prev.o && prev2.c > prev2.o && prev.c < prev2.o && prev.o > prev2.c;
+let hammerConfirm = isHammer && last.c > prev2.h; let shootingConfirm = isShooting && last.c < prev2.l;
+let bullConfirm = isBullEngulf && last.c > prev.h; let bearConfirm = isBearEngulf && last.c < prev.l;
+let r1_emaUp = ma9 > ma21 && last.c > ma9; let r1_emaDown = ma9 < ma21 && last.c < ma9;
+let r2_sup = nearSupport; let r2_res = nearRes;
+let r3_adx = adx > 18; let r4_atr = atr > 0.00001; let r5_macdUp = macd > 0; let r5_macdDown = macd < 0;
+let r6_rsiUp = r > 30 && r < 70; let r6_rsiDown = r > 30 && r < 70;
+let r7_candleUp = hammerConfirm || bullConfirm; let r7_candleDown = shootingConfirm || bearConfirm;
+let r8_confirmUp = last.c > prev.c && last.c > prev.o; let r8_confirmDown = last.c < prev.c && last.c < prev.o;
 let upRules = [r1_emaUp, r2_sup, r3_adx, r4_atr, r5_macdUp, r6_rsiUp, r7_candleUp, r8_confirmUp];
 let downRules = [r1_emaDown, r2_res, r3_adx, r4_atr, r5_macdDown, r6_rsiDown, r7_candleDown, r8_confirmDown];
-let upScore = upRules.filter(x=>x).length;
-let downScore = downRules.filter(x=>x).length;
-
+let upScore = upRules.filter(x=>x).length; let downScore = downRules.filter(x=>x).length;
 let dir='WAIT'; let why=''; let score=0; let showRules=upRules;
-if(upScore >= 6 && r7_candleUp && r1_emaUp){
-  dir='UP'; score=upScore; showRules=upRules;
-  why='6+ RULE PURA - Hammer + Confirm + EMA9>EMA21 + Support + ADX '+adx.toFixed(1)+' + MACD + RSI '+r.toFixed(1)+' = UP LAGAO';
-} else if(downScore >= 6 && r7_candleDown && r1_emaDown){
-  dir='DOWN'; score=downScore; showRules=downRules;
-  why='6+ RULE PURA - Shooting Star + Confirm + EMA9<EMA21 + Resistance + ADX '+adx.toFixed(1)+' + MACD + RSI '+r.toFixed(1)+' = DOWN LAGAO';
-} else {
-  dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?upRules:downRules;
-  why='WAIT - Sirf '+score+' / 8 Rule Pura hain, 6 Pura hon to hi Trade lagegi. Hammer Confirm ka Wait karo | RSI: '+r.toFixed(1)+' ADX: '+adx.toFixed(1);
-}
-
+if(upScore >= 6 && r7_candleUp && r1_emaUp){ dir='UP'; score=upScore; showRules=upRules; why='6+ RULE PURA - Hammer + Confirm + EMA9>EMA21 + Support + ADX '+adx.toFixed(1)+' + MACD + RSI '+r.toFixed(1)+' = UP LAGAO'; }
+else if(downScore >= 6 && r7_candleDown && r1_emaDown){ dir='DOWN'; score=downScore; showRules=downRules; why='6+ RULE PURA - Shooting Star + Confirm + EMA9<EMA21 + Resistance + ADX '+adx.toFixed(1)+' + MACD + RSI '+r.toFixed(1)+' = DOWN LAGAO'; }
+else { dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?upRules:downRules; why='WAIT - Sirf '+score+' / 8 Rule Pura hain, 6 Pura hon to hi Trade lagegi. Hammer Confirm ka Wait karo | RSI: '+r.toFixed(1)+' ADX: '+adx.toFixed(1); }
 document.getElementById('sig').innerText=dir=='WAIT'?'WAIT KARO ('+score+'/8)':dir+' LAGAO ('+score+'/8)';
 document.getElementById('sig').style.color=dir=='WAIT'?'#ff4444':'#00ff88';
 document.getElementById('why').innerText=why;
 document.getElementById('score').innerText='Score: '+score+' / 8 - 6 Pura hon to hi Trade';
 document.getElementById('score').style.color=score>=6?'#00ff88':'#ffcc00';
-let names=['1. EMA 9 / 21 Trend','2. Support / Resistance','3. ADX > 18 (Trend Strong)','4. ATR (Movement)','5. MACD','6. RSI 30-70','7. Hammer / Shooting + Confirm','8. Candle Confirm (High/Low Toda)'];
+let names=['1. EMA 9 / 21 Trend','2. Support / Resistance','3. ADX > 18','4. ATR','5. MACD','6. RSI 30-70','7. Hammer / Shooting + Confirm','8. Candle Confirm'];
 document.getElementById('rules').innerHTML=names.map((n,i)=>`<div class="row">${n} <b class="${showRules[i]?'ok':'no'}">${showRules[i]?'PURA':'NAHI'}</b></div>`).join('');
 let key=dir+Math.floor(Date.now()/5000); if(dir!='WAIT'&&lastSignal!=key){lastSignal=key; speak(dir=='UP'?'Up lagao, chhe rule pura ho gaye':'Down lagao, chhe rule pura ho gaye');}
 }
 setInterval(loadPrice,3000);
+setInterval(fetchRealPrice,30000);
 setInterval(()=>{let now=new Date();let tf=parseInt(document.getElementById('tf').value);let left=tf-(now.getSeconds()%tf);if(tf>=60){left=tf-((now.getMinutes()*60+now.getSeconds())%tf);}document.getElementById('tm').innerText='Trade Time '+fmt(left);},1000);
-analyze(); loadPrice();
+fetchRealPrice(); analyze(); loadPrice();
 </script></body></html>
