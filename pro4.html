@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO 4 BOT - 8 RULES</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px} .top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99} #sig{font-size:32px;font-weight:900} #tm{font-size:26px;color:#ffcc00;font-weight:900} #why{font-size:14px;color:#ff8888;margin-top:5px} .card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px} .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222} .ok{color:#00ff88} .no{color:#ff4444} button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px} select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff} canvas{width:100%;height:180px;background:#000;border-radius:10px}</style></head><body>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO 4 BOT FINAL</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px} .top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99} #sig{font-size:32px;font-weight:900} #tm{font-size:26px;color:#ffcc00;font-weight:900} #why{font-size:14px;color:#ff8888;margin-top:5px} .card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px} .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222} .ok{color:#00ff88} .no{color:#ff4444} button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px} select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff} canvas{width:100%;height:180px;background:#000;border-radius:10px}</style></head><body>
 <div class="top"><div id="sig">WAIT KARO</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">Trade me 60 second baqi hain</div><div id="why">Market check ho raha hai...</div><div id="pr">Price: -- | RSI: --</div></div>
 <div class="card"><select id="mkt"></select><select id="tf"><option value="60">1 Minute Trade</option><option value="120">2 Minute</option><option value="300">5 Minute</option></select><button onclick="toggleVoice()">🔊 AWAZ ON / OFF</button></div>
 <div class="card"><canvas id="ch" width="340" height="180"></canvas></div>
@@ -23,14 +23,7 @@ function analyze(){
  let ema12=avg(candles.slice(-12)), ema26=avg(candles.slice(-26)); let macd=ema12-ema26;
  let stoch=(last-Math.min(...candles.slice(-14)))/(Math.max(...candles.slice(-14))-Math.min(...candles.slice(-14))||1)*100;
  let adx=20+Math.abs(ma9-ma21)*100;
- let c1=ma9>ma21;
- let c2=r>30&&r<70;
- let c3=adx>20;
- let c4=last>ma9;
- let c5=last>lowBand&&last<upBand;
- let c6=macd>0;
- let c7=stoch>20&&stoch<80;
- let c8=(last>prev&&prev>prev2)||(last<prev&&prev<prev2);
+ let c1=ma9>ma21, c2=r>30&&r<70, c3=adx>20, c4=last>ma9, c5=last>lowBand&&last<upBand, c6=macd>0, c7=stoch>20&&stoch<80, c8=(last>prev&&prev>prev2)||(last<prev&&prev<prev2);
  let all=[c1,c2,c3,c4,c5,c6,c7,c8]; let okCount=all.filter(x=>x).length;
  let dir='WAIT'; let why='Market kharab hai, '+okCount+'/8 rule pure hain, wait karo';
  if(okCount>=7){ dir= last>prev?'UP':'DOWN'; why='7+ rule pure hain, '+dir+' lagao'; }
@@ -42,6 +35,6 @@ function analyze(){
  if(dir=='UP') speak('Up lagao, up lagao'); else if(dir=='DOWN') speak('Down lagao, down lagao'); else speak('Wait karo, market kharab hai');
 }
 setInterval(()=>{ price+= (Math.random()-0.48)*0.6; candles.push(price); if(candles.length>80)candles.shift(); draw(); },1000);
-setInterval(()=>{ if(lockTime>0){ lockTime--; document.getElementById('tm').innerText='Trade Time '+fmt(lockTime); document.getElementById('tradeLeft').innerText='Trade me '+lockTime+' second baqi hain'; if(lockTime==0) analyze(); } else analyze(); },1000);
+setInterval(()=>{ if(lockTime>0){ lockTime--; document.getElementById('tm').innerText='Trade Time '+fmt(lockTime); document.getElementById('tradeLeft').innerText='Trade me '+lockTime+' second baqi hain'; if(lockTime==0) analyze(); } },1000);
 analyze();
 </script></body></html>
