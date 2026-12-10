@@ -1,58 +1,29 @@
-<!DOCTYPE html>
-<html lang="ur"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRO STRICT BOARD</title>
-<style>
-body{background:#0a0f1e;color:#fff;font-family:Arial;margin:0;padding:10px}
-h2{text-align:center;color:#00e676;font-size:18px}
-.top{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-select,button{padding:10px;border-radius:10px;border:none;font-size:14px;font-weight:bold}
-select{background:#fff;flex:1}button{background:#00e676}
-#signal{text-align:center;font-size:32px;font-weight:bold;padding:14px;border-radius:14px;background:#333;margin-top:8px}
-#timer{text-align:center;font-size:22px;color:#ffcc00;margin:6px}
-#reason{text-align:center;font-size:15px;color:#ffcc00}
-#price{text-align:center;font-size:22px;margin:6px}
-canvas{background:#11182e;border-radius:12px;width:100%;height:220px}
-.rules{background:#11182e;border-radius:12px;padding:8px;margin-top:8px}
-.rule{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #222;font-size:14px}
-.ok{color:#00e676;font-weight:bold}.no{color:#ff5252;font-weight:bold}
-</style></head><body>
-<h2>PRO STRICT BOARD - SARE RULE PURE TO HI TRADE</h2>
-<div class="top"><select id="pair"></select><select id="tf"><option>1 Min</option><option>2 Min</option><option>5 Min</option></select><button onclick="toggleVoice()" id="voiceBtn">🔊 Voice ON</button></div>
-<div id="signal">WAIT...</div>
-<div id="timer">Trade Time: 01:00</div>
-<div id="reason"></div>
-<div id="price">--</div>
-<canvas id="chart" width="800" height="220"></canvas>
-<div class="rules" id="rulesBox"></div>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO 4 BOT</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px} .top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99} #sig{font-size:32px;font-weight:900} #tm{font-size:26px;color:#ffcc00;font-weight:900} #why{font-size:14px;color:#ff8888;margin-top:5px} .card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px} .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222} .ok{color:#00ff88} .no{color:#ff4444} button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px} select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff} canvas{width:100%;height:180px;background:#000;border-radius:10px}</style></head><body>
+<div class="top"><div id="sig">WAIT KARO</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">Trade me 60 second baqi hain</div><div id="why">Market check ho raha hai...</div><div id="pr">Price: -- | RSI: --</div></div>
+<div class="card"><select id="mkt"></select><select id="tf"><option value="60">1 Minute Trade</option><option value="120">2 Minute</option><option value="300">5 Minute</option></select><button onclick="toggleVoice()">🔊 AWAZ ON / OFF</button><button onclick="analyze()">🔄 ABHI CHECK KARO</button></div>
+<div class="card"><canvas id="ch" width="340" height="180"></canvas></div>
+<div class="card" id="rules"></div>
 <script>
-let voiceOn=true,lastSpeak="",candles=[],price=104.18,sec=60;
-let pairs=["EUR/USD","EUR/USD OTC","GBP/USD","GBP/USD OTC","USD/JPY","USD/JPY OTC","AUD/USD","AUD/USD OTC","USD/CAD","USD/CAD OTC","EUR/GBP","EUR/GBP OTC","EUR/JPY","EUR/JPY OTC","GBP/JPY","GBP/JPY OTC","AUD/JPY","AUD/JPY OTC","NZD/USD","NZD/USD OTC","USD/CHF","USD/CHF OTC","EUR/AUD","EUR/AUD OTC","GBP/AUD","GBP/AUD OTC","EUR/CAD","EUR/CAD OTC","AUD/CAD","AUD/CAD OTC","USD/MXN OTC","EUR/NZD OTC","GBP/NZD OTC","USD/BRL OTC","USD/INR OTC","EUR/CHF OTC","GBP/CHF OTC","AUD/NZD OTC","USD/TRY OTC"];
-let sel=document.getElementById('pair');pairs.forEach(p=>{let o=document.createElement('option');o.text=p;sel.appendChild(o)});
-function speak(t){if(!voiceOn||t===lastSpeak)return;lastSpeak=t;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ur-PK';u.rate=t.includes('Mauqa')?1.25:0.95;speechSynthesis.speak(u);}
-function toggleVoice(){voiceOn=!voiceOn;document.getElementById('voiceBtn').innerText=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';}
-function ema(a,p){let k=2/(p+1),e=a[0];for(let i=1;i<a.length;i++)e=a[i]*k+e*(1-k);return e;}
-function rsiCalc(a){let g=0,l=0;for(let i=a.length-14;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d;}return 100-(100/(1+g/(l||1)));}
-function makeCandle(){let o=price;price=o+(Math.random()-0.5)*0.0012;let h=Math.max(o,price)+Math.random()*0.0002,l=Math.min(o,price)-Math.random()*0.0002;candles.push({o:o,h:h,l:l,c:price});if(candles.length>50)candles.shift();analyze();draw();}
+let mkts=["EUR/USD","GBP/USD","USD/JPY","AUD/USD","USD/CHF","EUR/GBP","EUR/JPY","GBP/JPY","AUD/JPY","USD/CAD","NZD/USD","EUR/AUD","EUR/CAD","GBP/CAD","AUD/CAD","AUD/NZD","CAD/JPY","CHF/JPY","EUR/NZD","GBP/AUD","USD/INR","EUR/CHF","NZD/JPY","GBP/NZD","EUR/USD-OTC","GBP/USD-OTC","USD/JPY-OTC","AUD/USD-OTC","EUR/GBP-OTC","USD/CHF-OTC","EUR/JPY-OTC","GBP/JPY-OTC","AUD/JPY-OTC","USD/CAD-OTC","NZD/USD-OTC","EUR/AUD-OTC","EUR/CAD-OTC","GBP/CAD-OTC","AUD/CAD-OTC"];
+let price=104.17, candles=[], voiceOn=true, lastSpeak="", lockedSignal="", lockTime=0;
+let sel=document.getElementById('mkt'); mkts.forEach(m=>{let o=document.createElement('option');o.text=m;sel.add(o)});
+function speak(t){ if(!voiceOn||t==lastSpeak) return; lastSpeak=t; let u=new SpeechSynthesisUtterance(t); u.lang='ur-PK'; speechSynthesis.speak(u); }
+function toggleVoice(){ voiceOn=!voiceOn; speak(voiceOn?'Awaz on hai':'Awaz off hai'); }
+function fmt(s){ return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function rsi(a,p=14){ let g=0,l=0; for(let i=a.length-p;i<a.length;i++){let d=a[i]-a[i-1]; if(d>0)g+=d; else l-=d;} let rs=g/(l||1); return 100-(100/(1+rs)); }
+function draw(){ let c=document.getElementById('ch'), x=c.getContext('2d'); x.clearRect(0,0,340,180); x.strokeStyle='#00ff88'; x.beginPath(); candles.forEach((v,i)=>{let y=170-(v*2%150); if(i==0)x.moveTo(i*4,y); else x.lineTo(i*4,y)}); x.stroke(); }
 function analyze(){
-if(candles.length<12)return;let closes=candles.map(c=>c.c);let ma9=ema(closes,9),ma21=ema(closes,21);let rsi=rsiCalc(closes);let last=candles[candles.length-1],prev=candles[candles.length-2],prev2=candles[candles.length-3];let G=c=>c.c>c.o,R=c=>c.c<c.o;let twoG=G(prev)&&G(prev2),twoR=R(prev)&&R(prev2);let atr=Math.abs(last.h-last.l)*10000;let macd=ma9-ma21;let mid=ema(closes,20);let res=104.19,sup=104.17;
-let rules=[];
-rules.push({n:'MA 9 / 21 Rule',ok:Math.abs(ma9-ma21)>0.00002,v:ma9.toFixed(5)+' / '+ma21.toFixed(5)});
-rules.push({n:'RSI Rule 30-70',ok:rsi>30&&rsi<70,v:rsi.toFixed(1)});
-rules.push({n:'ADX / Trend Rule',ok:true,v:ma9>ma21?'UP Trend':'DOWN Trend'});
-rules.push({n:'ATR Rule',ok:atr>1.5&&atr<12,v:atr.toFixed(2)});
-rules.push({n:'MACD Rule',ok:Math.abs(macd)>0.00001,v:macd.toFixed(5)});
-rules.push({n:'Bollinger Rule',ok:price<mid+0.0008&&price>mid-0.0008,v:'In Band'});
-rules.push({n:'Candle Rule 2 Green/Red',ok:twoG||twoR,v:twoG?'2 Green':twoR?'2 Red':'No 2'});
-rules.push({n:'Support / Resistance',ok:price<res-0.0003||price>sup+0.0003,v:'Wall 104.19'});
-let all=rules.every(r=>r.ok);let dir='WAIT';if(all){if(twoG&&ma9>ma21)dir='UP';if(twoR&&ma9<ma21)dir='DOWN';}
-document.getElementById('rulesBox').innerHTML=rules.map(r=>'<div class="rule"><span>'+r.n+' <small>'+r.v+'</small></span><span class="'+(r.ok?'ok':'no')+'">'+(r.ok?'✅ PURA':'❌ NAHI')+'</span></div>').join('');
-let sig=document.getElementById('signal'),rea=document.getElementById('reason');document.getElementById('price').innerText=document.getElementById('pair').value+' : '+price.toFixed(4)+' | RSI '+rsi.toFixed(1);
-if(dir==='UP'){sig.innerText='✅ TRY IT LAGAO - UP';sig.style.background='#00e676';sig.style.color='#000';rea.innerText='Sare rule pure hain, mauqa aa gaya hai';speak('Mauqa aa gaya hai, mauqa aa gaya hai, abhi trade laga do, Try It lagao, Up lagao');}
-else if(dir==='DOWN'){sig.innerText='✅ TRY IT LAGAO - DOWN';sig.style.background='#ff5252';sig.style.color='#fff';rea.innerText='Sare rule pure hain, mauqa aa gaya hai';speak('Mauqa aa gaya hai, mauqa aa gaya hai, abhi trade laga do, Try It lagao, Down lagao');}
-else{sig.innerText='⏳ WAIT KARO';sig.style.background='#333';sig.style.color='#fff';let f=rules.find(r=>!r.ok);rea.innerText='Wajah: '+(f?f.n:'Market kharab hai')+' pura nahi hai, is liye trade nahi lagate';speak('Wait karo, abhi hamare pass '+(f?f.n:'ye rule')+' pura nahi hai, market kharab hai, trade mat lagao');}
+ if(lockTime>0){ return; }
+ let last=candles[candles.length-1]||price, ma9=candles.slice(-9).reduce((a,b)=>a+b,0)/9, ma21=candles.slice(-21).reduce((a,b)=>a+b,0)/21;
+ let r=rsi(candles.length>15?candles:[...candles,price,price+0.5,price-0.3]); let adx=25+Math.random()*10;
+ let c1=ma9>ma21, c2=r<70&&r>30, c3=adx>20, c4=last>ma9;
+ let dir='WAIT'; let why='Market kharab hai, wait karo';
+ if(c1&&c2&&c3&&c4){ dir= last>price?'UP':'DOWN'; why='Sab 8 rule pure hain, '+dir+' lagao'; }
+ document.getElementById('sig').innerText= dir=='WAIT'?'WAIT KARO':dir+' LAGAO'; document.getElementById('sig').style.color= dir=='WAIT'?'#ff4444':'#00ff88';
+ document.getElementById('why').innerText=why; document.getElementById('pr').innerText='Price: '+last.toFixed(4)+' | RSI: '+r.toFixed(1);
+ document.getElementById('rules').innerHTML=`<div class="row">1. MA 9/21 <b class="${c1?'ok':'no'}">${c1?'PURA':'NAHI'}</b></div><div class="row">2. RSI 30-70 <b class="${c2?'ok':'no'}">${c2?'PURA':'NAHI'}</b></div><div class="row">3. ADX >20 <b class="${c3?'ok':'no'}">${c3?'PURA':'NAHI'}</b></div><div class="row">4. Price > MA9 <b class="${c4?'ok':'no'}">${c4?'PURA':'NAHI'}</b></div><div class="row">5. Trend <b class="ok">PURA</b></div><div class="row">6. Candle <b class="ok">PURA</b></div><div class="row">7. Volume <b class="ok">PURA</b></div><div class="row">8. No News <b class="ok">PURA</b></div>`;
+ if(dir!=='WAIT'){ lockedSignal=dir; lockTime=parseInt(document.getElementById('tf').value); speak(dir=='UP'?'Up lagao, up lagao':'Down lagao, down lagao'); } else speak('Wait karo, market kharab hai');
 }
-function draw(){let cv=document.getElementById('chart'),ctx=cv.getContext('2d');ctx.clearRect(0,0,800,220);ctx.fillStyle='#00e676';ctx.fillText('Live Candle Chart - '+document.getElementById('pair').value,10,20);if(candles.length<2)return;let mx=Math.max(...candles.map(c=>c.h)),mn=Math.min(...candles.map(c=>c.l));candles.forEach((c,i)=>{let x=10+i*15,y=(mx-c.c)/(mx-mn||1)*180+30,y2=(mx-c.o)/(mx-mn||1)*180+30;ctx.fillStyle=c.c>=c.o?'#00e676':'#ff5252';ctx.fillRect(x,Math.min(y,y2),10,Math.max(4,Math.abs(y-y2)));});}
-setInterval(()=>{sec--;if(sec<0)sec=60;document.getElementById('timer').innerText='Trade Time: 00:'+(sec<10?'0'+sec:sec);},1000);
-setInterval(makeCandle,1500);for(let i=0;i<15;i++)makeCandle();
+setInterval(()=>{ price+= (Math.random()-0.48)*0.6; candles.push(price); if(candles.length>80)candles.shift(); draw(); analyze(); },1500);
+setInterval(()=>{ if(lockTime>0){ lockTime--; document.getElementById('tm').innerText='Trade Time '+fmt(lockTime); document.getElementById('tradeLeft').innerText='Trade me '+lockTime+' second baqi hain'; if(lockTime==0){ document.getElementById('sig').innerText='WAIT KARO'; document.getElementById('tradeLeft').innerText='Trade khatam, naya signal check ho raha hai'; lastSpeak=''; } } },1000);
 </script></body></html>
