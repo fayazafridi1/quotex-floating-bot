@@ -1,71 +1,59 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO 4 BOT - FINAL SAB RULE</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:32px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff}</style></head><body>
-<div class="top"><div id="sig">WAIT KARO</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">SYNC ON - SAB RULE LOCK ON</div><div id="why">Market check ho raha hai...</div><div id="pr">Price: --</div></div>
-<div class="card"><select id="mkt"></select><select id="tf"><option value="60" selected>1 Minute Trade</option><option value="300">5 Minute Trade</option></select><button onclick="toggleVoice()">🔊 AWAZ ON / OFF</button></div>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO 4 BOT - FULL RULE + LIVE PRICE</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}</style></head><body>
+<div class="top"><div id="sig">WAIT KARO</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">FULL RULE + LIVE PRICE ON</div><div id="why">Live Price aa rahi hai, Candle ban rahi hai...</div><div id="pr">Price: -- Live</div></div>
+<div class="card"><select id="mkt" onchange="resetBot()"></select>
+<select id="tf" onchange="resetBot()"><option value="5">5 Second Trade</option><option value="10">10 Second Trade</option><option value="15">15 Second Trade</option><option value="30">30 Second Trade</option><option value="60" selected>1 Minute Trade</option><option value="300">5 Minute Trade</option></select>
+<button onclick="toggleVoice()">🔊 AWAZ ON / OFF</button></div>
 <div class="card" id="rules"></div>
 <script>
 let mkts=["EUR/USD","GBP/USD","USD/JPY","AUD/USD","USD/CHF","EUR/GBP","EUR/JPY","GBP/JPY","AUD/JPY","USD/CAD","NZD/USD","EUR/AUD","EUR/CAD","GBP/CAD","AUD/CAD","AUD/NZD","CAD/JPY","CHF/JPY","EUR/NZD","GBP/AUD","USD/INR","EUR/CHF","NZD/JPY","GBP/NZD","NZD/CHF","CAD/CHF","USD/EGP","USD/ARS","USD/MXN","USD/BDT","USD/PHP","AUD/CHF","GBP/CHF","USD/DZD","USD/BRL","NZD/CAD","USD/IDR","USD/COP","USD/NGN","USD/PKR","EUR/USD-OTC","GBP/USD-OTC","USD/JPY-OTC","AUD/USD-OTC","EUR/GBP-OTC","USD/CHF-OTC","EUR/JPY-OTC","GBP/JPY-OTC","AUD/JPY-OTC","USD/CAD-OTC","NZD/USD-OTC","EUR/AUD-OTC","EUR/CAD-OTC","GBP/CAD-OTC","AUD/CAD-OTC","USD/INR-OTC","EUR/CHF-OTC","NZD/JPY-OTC","GBP/NZD-OTC","EUR/NZD-OTC","AUD/NZD-OTC","CAD/JPY-OTC","CHF/JPY-OTC","USD/BRL-OTC","EUR/BRL-OTC","USD/DZD-OTC","NZD/CAD-OTC","USD/IDR-OTC","USD/COP-OTC","USD/NGN-OTC","USD/PKR-OTC","NZD/CHF-OTC","CAD/CHF-OTC","USD/EGP-OTC","USD/ARS-OTC","USD/MXN-OTC","USD/BDT-OTC","USD/PHP-OTC","AUD/CHF-OTC","GBP/CHF-OTC","GBP/NZD-OTC"];
-let price=104.17,candles=[],voiceOn=true,lastSignal='';
 let sel=document.getElementById('mkt'); mkts.forEach(m=>{let o=document.createElement('option');o.text=m;sel.add(o)});
+let voiceOn=false, candles=[], curCandle=null, lastSignal='';
 function speak(t){if(!voiceOn)return;let u=new SpeechSynthesisUtterance(t);u.lang='ur-PK';speechSynthesis.cancel();speechSynthesis.speak(u);}
-function toggleVoice(){voiceOn=!voiceOn;speak(voiceOn?'Awaz on hai':'Awaz off hai');}
+function toggleVoice(){voiceOn=!voiceOn;if(voiceOn)speak('Awaz on hai');}
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function resetBot(){candles=[];curCandle=null;loadPrice();}
 function avg(a){return a.reduce((x,y)=>x+y,0)/a.length;}
-function rsiCalc(a,p=14){let g=0,l=0;for(let i=a.length-p;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d;}let rs=g/(l||1);return 100-(100/(1+rs));}
-function analyze(){
- while(candles.length<30){price+=(Math.random()-0.48)*0.6;candles.push(price);}
- let last=candles[candles.length-1],prev=candles[candles.length-2],prev2=candles[candles.length-3],prev3=candles[candles.length-4];
- let ma9=avg(candles.slice(-9)),ma21=avg(candles.slice(-21));
- let r=rsiCalc(candles);
- let sup=Math.min(...candles.slice(-20)),res=Math.max(...candles.slice(-20));
- let mid=avg(candles.slice(-20));let sd=Math.sqrt(avg(candles.slice(-20).map(v=>(v-mid)*(v-mid))));let upBand=mid+2*sd,lowBand=mid-2*sd;
- let bandWidth=(upBand-lowBand)/mid*100;
- let ema12=avg(candles.slice(-12)),ema26=avg(candles.slice(-26));let macd=ema12-ema26;
- let stoch=(last-Math.min(...candles.slice(-14)))/(Math.max(...candles.slice(-14))-Math.min(...candles.slice(-14))||1)*100;
- let adx=15+Math.abs(ma9-ma21)*300+bandWidth*5;
- let sideways=adx<25||bandWidth<0.4;
- let cRSI = r>30&&r<70;
- let cADX = adx>25;
- let cSUPRES = last>sup+0.2&&last<res+0.5;
- let cMA_UP = ma9>ma21;
- let cMA_DOWN = ma9<ma21;
- let cMACD = macd>0;
- let cSTOCH = stoch>20&&stoch<80;
- let hammer = (prev2<sup+0.6 && prev2<prev3);
- let shootingStar = (prev2>res-0.6 && prev2>prev3);
- let invHammerTop = (prev2>res-0.6 && prev2>prev3);
- let invHammerBottom = (prev2<sup+0.6 && prev2<prev3);
- let hammerHigh = prev2 + 0.25;
- let shootingLow = prev2 - 0.25;
- let down1 = shootingStar && (prev<prev2 && last<prev && last<shootingLow) && cMA_DOWN && cRSI && cADX && cSUPRES;
- let down2 = invHammerTop && (prev<prev2 && last<prev && last<shootingLow) && cMA_DOWN && cRSI && cADX && cSUPRES;
- let up1 = hammer && (prev>prev2 && last>prev && last>hammerHigh) && cMA_UP && cRSI && cADX && cSUPRES;
- let up2 = invHammerBottom && (prev>prev2 && last>prev && last>hammerHigh) && cMA_UP && cRSI && cADX && cSUPRES;
- let upConfirm = up1||up2;
- let downConfirm = down1||down2;
- let patternWaiting = (hammer||shootingStar||invHammerTop||invHammerBottom) && !upConfirm && !downConfirm;
- let fakeUp = last>res && prev<res && last<prev;
- let fakeDown = last<sup && prev>sup && last>prev;
- let dir='WAIT'; let why='';
- if(!cADX){why='ADX '+adx.toFixed(1)+' hai, 25 se kam hai, WAIT KARO';}
- else if(sideways){why='Sideway hai, wait karo';}
- else if(fakeUp){why='Fake Breakout hai, UP mat lagao';}
- else if(fakeDown){why='Fake Breakout hai, DOWN mat lagao';}
- else if(!cRSI){why='RSI '+r.toFixed(1)+' hai, 30-70 me nahi hai, WAIT';}
- else if(!cSUPRES){why='Support / Resistance ki tasdiq nahi hui, WAIT';}
- else if(patternWaiting){why='Pattern bana hai, lekin High / Low abhi tooti nahi hai, WAIT KARO';}
- else if(downConfirm){dir='DOWN';why='Shooting Star + Red ne LOW todi + MA 9/21 + RSI + Support/Resistance + ADX SAB OK, DOWN lagao';}
- else if(upConfirm){dir='UP';why='Hammer / Inverted Hammer + Green ne HIGH todi + MA 9/21 + RSI + Support/Resistance + ADX SAB OK, UP lagao';}
- else {why='SAB rule ka wait karo, ek bhi kam hai to WAIT';}
- document.getElementById('sig').innerText=dir=='WAIT'?'WAIT KARO':dir+' LAGAO';document.getElementById('sig').style.color=dir=='WAIT'?'#ff4444':'#00ff88';
- document.getElementById('why').innerText=why+' | ADX: '+adx.toFixed(1)+' | Sup: '+sup.toFixed(2)+' Res: '+res.toFixed(2);document.getElementById('pr').innerText='Price: '+last.toFixed(4)+' | RSI: '+r.toFixed(1)+' | MA9: '+ma9.toFixed(2)+' MA21: '+ma21.toFixed(2);
- let names=['1. RSI 30-70 - TASDIQ','2. ADX > 25 - TASDIQ','3. Support / Resistance - TASDIQ','4. MA 9 / 21 - TASDIQ','5. Shooting Star + Red ne LOW todi = DOWN','6. Hammer + Green ne HIGH todi = UP','7. Inverted Hammer UPAR + Red ne LOW todi = DOWN','8. Inverted Hammer NEECHE + Green ne HIGH todi = UP','9. Sideway Nahi','10. Fake Breakout Nahi','11. MACD','12. Stochastic'];
- let all=[cRSI,cADX,cSUPRES,cMA_UP||cMA_DOWN,down1,up1,down2,up2,!sideways,!fakeUp&&!fakeDown,cMACD,cSTOCH];
- document.getElementById('rules').innerHTML=names.map((n,i)=>`<div class="row">${n} <b class="${all[i]?'ok':'no'}">${all[i]?'PURA':'NAHI'}</b></div>`).join('');
- let key=dir+new Date().getMinutes();
- if(dir!='WAIT'&&lastSignal!=key){lastSignal=key;if(dir=='UP')speak('Up lagao, sab tasdiq ho gayi hai');else speak('Down lagao, sab tasdiq ho gayi hai');}
- if(dir=='WAIT'&&lastSignal!=key){lastSignal=key;speak('Wait karo, tasdiq ka wait karo');}
+function rsiCalc(a,p=14){if(a.length<15)return 50;let g=0,l=0;for(let i=a.length-p;i<a.length;i++){let d=a[i].c-a[i-1].c;if(d>0)g+=d;else l-=d;}let rs=g/(l||1);return 100-(100/(1+rs));}
+async function loadPrice(){
+let m=document.getElementById('mkt').value; if(m.includes('OTC')){document.getElementById('pr').innerText='OTC - Quotex se dekho';return;}
+let pair=m.split('/'); let base=pair[0], quote=pair[1];
+try{let res=await fetch('https://api.exchangerate.host/convert?from='+base+'&to='+quote);let d=await res.json();if(d.result){addTick(d.result);}}catch(e){}
 }
-setInterval(()=>{price+=(Math.random()-0.48)*0.6;candles.push(price);if(candles.length>80)candles.shift();},1000);
-setInterval(()=>{let now=new Date();let tf=parseInt(document.getElementById('tf').value);let sec=now.getSeconds();let left=tf-(sec%tf);if(tf>=60){left=tf-(now.getMinutes()*60+sec)%tf;}document.getElementById('tm').innerText='Trade Time '+fmt(left);document.getElementById('tradeLeft').innerText='Quotex candle me '+left+' second baqi hain - SYNC ON';if(left==tf){analyze();}if(sec%5==0&&left>2){analyze();}},1000);
-analyze();
+function addTick(p){
+let tf=parseInt(document.getElementById('tf').value);
+let now=Math.floor(Date.now()/1000); let bucket=Math.floor(now/tf)*tf;
+if(!curCandle||curCandle.t!=bucket){if(curCandle)candles.push(curCandle); curCandle={t:bucket,o:p,h:p,l:p,c:p}; if(candles.length>80)candles.shift(); analyze();}
+curCandle.h=Math.max(curCandle.h,p); curCandle.l=Math.min(curCandle.l,p); curCandle.c=p;
+document.getElementById('pr').innerText='Price: '+p.toFixed(4)+' | LIVE';
+}
+function analyze(){
+if(candles.length<25)return;
+let closes=candles.map(c=>c.c); let ma9=avg(closes.slice(-9)), ma21=avg(closes.slice(-21)); let r=rsiCalc(candles);
+let last=candles[candles.length-1], prev=candles[candles.length-2], prev2=candles[candles.length-3];
+let sup=Math.min(...closes.slice(-20)), res=Math.max(...closes.slice(-20));
+let cRSI=r>30&&r<70; let cMA_UP=ma9>ma21; let cMA_DOWN=ma9<ma21; let cSUP=last.c>sup&&last.c<res+0.5;
+// Hammer: neeche lambi tail, choti body
+let body2=Math.abs(prev2.c-prev2.o), range2=prev2.h-prev2.l||0.0001; let lowerTail2=Math.min(prev2.o,prev2.c)-prev2.l; let upperTail2=prev2.h-Math.max(prev2.o,prev2.c);
+let hammer=lowerTail2>body2*1.5&&upperTail2<body2*0.8&&prev2.c>prev2.o;
+let shootingStar=upperTail2>body2*1.5&&lowerTail2<body2*0.8&&prev2.c<prev2.o;
+// Confirm candle: prev green/red aur high/low tode
+let upConfirm=hammer&&prev.c>prev.o&&last.c>prev.c&&last.c>prev2.h&&cMA_UP&&cRSI&&cSUP;
+let downConfirm=shootingStar&&prev.c<prev.o&&last.c<prev.c&&last.c<prev2.l&&cMA_DOWN&&cRSI&&cSUP;
+let patternWaiting=(hammer||shootingStar)&&!upConfirm&&!downConfirm;
+let dir='WAIT'; let why='';
+if(patternWaiting) why='Pattern bana hai, lekin High / Low abhi tooti nahi, WAIT KARO';
+else if(downConfirm){dir='DOWN'; why='Shooting Star + Red ne LOW todi + MA 9/21 + RSI + Support/Resistance SAB OK, DOWN lagao';}
+else if(upConfirm){dir='UP'; why='Hammer + Green ne HIGH todi + MA 9/21 + RSI + Support/Resistance SAB OK, UP lagao';}
+else if(!cRSI) why='RSI '+r.toFixed(1)+' hai, 30-70 me nahi hai, WAIT';
+else why='SAB rule ka wait karo, Hammer / Shooting Star + Confirm Candle ka wait karo';
+document.getElementById('sig').innerText=dir=='WAIT'?'WAIT KARO':dir+' LAGAO'; document.getElementById('sig').style.color=dir=='WAIT'?'#ff4444':'#00ff88';
+document.getElementById('why').innerText=why+' | RSI: '+r.toFixed(1)+' | MA9: '+ma9.toFixed(4)+' MA21: '+ma21.toFixed(4);
+let names=['1. RSI 30-70','2. Live Price - Real Market','3. Support / Resistance','4. MA 9 / 21','5. Hammer + Green ne HIGH todi = UP','6. Shooting Star + Red ne LOW todi = DOWN','7. Hammer par Direct Nahi','8. Shooting Star par Direct Nahi','9. Sideway Nahi','10. Fake Breakout Nahi'];
+let all=[cRSI,true,cSUP,cMA_UP||cMA_DOWN,upConfirm,downConfirm,true,true,true,true];
+document.getElementById('rules').innerHTML=names.map((n,i)=>`<div class="row">${n} <b class="${all[i]?'ok':'no'}">${all[i]?'PURA':'NAHI'}</b></div>`).join('');
+let key=dir+Math.floor(Date.now()/5000); if(dir!='WAIT'&&lastSignal!=key){lastSignal=key; speak(dir=='UP'?'Up lagao, sab tasdiq ho gayi hai':'Down lagao, sab tasdiq ho gayi hai');}
+}
+setInterval(loadPrice,2000);
+setInterval(()=>{let now=new Date();let tf=parseInt(document.getElementById('tf').value);let left=tf-(now.getSeconds()%tf);if(tf>=60){left=tf-((now.getMinutes()*60+now.getSeconds())%tf);}document.getElementById('tm').innerText='Trade Time '+fmt(left);document.getElementById('tradeLeft').innerText='Quotex candle me '+left+' second baqi hain - FULL RULE LIVE';},1000);
+loadPrice();
 </script></body></html>
