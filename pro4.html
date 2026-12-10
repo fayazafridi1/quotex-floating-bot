@@ -89,3 +89,50 @@ function analyze(){
   rules.push({n:'ATR Rule (Na tez na sust)', ok: atr>1.5 && atr<12, v: atr.toFixed(2)});
   rules.push({n:'MACD Rule', ok: Math.abs(macd)>0.00001, v: macd.toFixed(5)});
   rules.push({n:'Bollinger Rule', ok: price<bollUp && price>
+  rules.push({n:'Candle Rule (2 Green / 2 Red)', ok: twoGreen || twoRed, v: twoGreen?'2 Green':twoRed?'2 Red':'No 2 Candle'});
+  rules.push({n:'Support / Resistance Rule', ok: price < res-0.0003 || price > sup+0.0003, v: 'Wall 104.1900 / 104.1700'});
+
+  let allOk = rules.every(r=>r.ok);
+  let dir = 'WAIT';
+  if(allOk){
+    if(twoGreen && ma9>ma21) dir='UP';
+    if(twoRed && ma9<ma21) dir='DOWN';
+  }
+  let box=document.getElementById('rulesBox');
+  box.innerHTML = rules.map(r=>'<div class="rule"><span>'+r.n+' <small>'+r.v+'</small></span><span class="'+(r.ok?'ok':'no')+'">'+(r.ok?'✅ PURA':'❌ NAHI')+'</span></div>').join('');
+  let sig=document.getElementById('signal');
+  let rea=document.getElementById('reason');
+  document.getElementById('price').innerText = document.getElementById('pair').value+' : '+price.toFixed(4)+' | RSI '+rsi.toFixed(1);
+  if(dir==='UP'){
+    sig.innerText='✅ TRY IT LAGAO - UP'; sig.style.background='#00e676'; sig.style.color='#000';
+    rea.innerText='Sare rule pure hain, mauqa aa gaya hai';
+    speak('Mauqa aa gaya hai, mauqa aa gaya hai, abhi trade laga do, Try It lagao, Up lagao');
+  } else if(dir==='DOWN'){
+    sig.innerText='✅ TRY IT LAGAO - DOWN'; sig.style.background='#ff5252'; sig.style.color='#fff';
+    rea.innerText='Sare rule pure hain, mauqa aa gaya hai';
+    speak('Mauqa aa gaya hai, mauqa aa gaya hai, abhi trade laga do, Try It lagao, Down lagao');
+  } else {
+    sig.innerText='⏳ WAIT KARO'; sig.style.background='#333'; sig.style.color='#fff';
+    let fail = rules.find(r=>!r.ok);
+    let failName = fail ? fail.n : 'Market kharab hai';
+    rea.innerText='Wajah: '+failName+' pura nahi hai, is liye trade nahi lagate';
+    speak('Wait karo, abhi hamare pass '+failName+' pura nahi hai, market kharab hai, trade mat lagao');
+  }
+}
+function draw(){
+  let cv=document.getElementById('chart'), ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,800,260);
+  ctx.fillStyle='#00e676'; ctx.font='14px Arial'; ctx.fillText('Live Candle Chart - '+document.getElementById('pair').value,10,20);
+  let max=Math.max(...candles.map(c=>c.h)), min=Math.min(...candles.map(c=>c.l));
+  candles.forEach((c,i)=>{
+    let x=10+i*15, y=(max-c.c)/(max-min||1)*200+30;
+    let y2=(max-c.o)/(max-min||1)*200+30;
+    ctx.fillStyle=c.c>=c.o?'#00e676':'#ff5252';
+    ctx.fillRect(x,Math.min(y,y2),10,Math.max(4,Math.abs(y-y2)));
+  });
+}
+setInterval(makeCandle,1500);
+makeCandle(); makeCandle(); makeCandle();
+</script>
+</body>
+</html>
