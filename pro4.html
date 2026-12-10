@@ -1,6 +1,6 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO 4 BOT FINAL</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px} .top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99} #sig{font-size:32px;font-weight:900} #tm{font-size:26px;color:#ffcc00;font-weight:900} #why{font-size:14px;color:#ff8888;margin-top:5px} .card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px} .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222} .ok{color:#00ff88} .no{color:#ff4444} button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px} select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff} canvas{width:100%;height:180px;background:#000;border-radius:10px}</style></head><body>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO 4 BOT - MASTER RULES</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px} .top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99} #sig{font-size:32px;font-weight:900} #tm{font-size:26px;color:#ffcc00;font-weight:900} #why{font-size:14px;color:#ff8888;margin-top:5px} .card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px} .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222} .ok{color:#00ff88} .no{color:#ff4444} button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px} select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff} canvas{width:100%;height:180px;background:#000;border-radius:10px}</style></head><body>
 <div class="top"><div id="sig">WAIT KARO</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">Trade me 60 second baqi hain</div><div id="why">Market check ho raha hai...</div><div id="pr">Price: -- | RSI: --</div></div>
-<div class="card"><select id="mkt"></select><select id="tf"><option value="60">1 Minute Trade</option><option value="120">2 Minute</option><option value="300">5 Minute</option></select><button onclick="toggleVoice()">🔊 AWAZ ON / OFF</button></div>
+<div class="card"><select id="mkt"></select><select id="tf"><option value="5">5 Second Trade</option><option value="10">10 Second Trade</option><option value="15">15 Second Trade</option><option value="30">30 Second Trade</option><option value="60" selected>1 Minute Trade</option><option value="120">2 Minute Trade</option><option value="180">3 Minute Trade</option><option value="240">4 Minute Trade</option><option value="300">5 Minute Trade</option></select><button onclick="toggleVoice()">🔊 AWAZ ON / OFF</button></div>
 <div class="card"><canvas id="ch" width="340" height="180"></canvas></div>
 <div class="card" id="rules"></div>
 <script>
@@ -19,18 +19,33 @@ function analyze(){
  let last=candles[candles.length-1], prev=candles[candles.length-2], prev2=candles[candles.length-3];
  let ma9=avg(candles.slice(-9)), ma21=avg(candles.slice(-21));
  let r=rsiCalc(candles);
+ let sup=Math.min(...candles.slice(-20)), res=Math.max(...candles.slice(-20));
  let mid=avg(candles.slice(-20)); let sd=Math.sqrt(avg(candles.slice(-20).map(v=>(v-mid)*(v-mid)))); let upBand=mid+2*sd, lowBand=mid-2*sd;
+ let bandWidth=(upBand-lowBand)/mid*100;
  let ema12=avg(candles.slice(-12)), ema26=avg(candles.slice(-26)); let macd=ema12-ema26;
  let stoch=(last-Math.min(...candles.slice(-14)))/(Math.max(...candles.slice(-14))-Math.min(...candles.slice(-14))||1)*100;
- let adx=20+Math.abs(ma9-ma21)*100;
- let c1=ma9>ma21, c2=r>30&&r<70, c3=adx>20, c4=last>ma9, c5=last>lowBand&&last<upBand, c6=macd>0, c7=stoch>20&&stoch<80, c8=(last>prev&&prev>prev2)||(last<prev&&prev<prev2);
- let all=[c1,c2,c3,c4,c5,c6,c7,c8]; let okCount=all.filter(x=>x).length;
- let dir='WAIT'; let why='Market kharab hai, '+okCount+'/8 rule pure hain, wait karo';
- if(okCount>=7){ dir= last>prev?'UP':'DOWN'; why='7+ rule pure hain, '+dir+' lagao'; }
+ let adx=15+Math.abs(ma9-ma21)*300+bandWidth*5;
+ let sideways=adx<25||bandWidth<0.4;
+ let c1=r>30&&r<70;
+ let c2=adx>25;
+ let c3=last>sup+0.2&&(last<res-0.1||last>res);
+ let c4=ma9>ma21;
+ let c5=macd>0;
+ let c6=stoch>20&&stoch<80;
+ let c7=(last>prev&&prev>prev2)||(last<prev&&prev<prev2);
+ let c8=!sideways;
+ let must=c1&&c2&&c3&&c4;
+ let extra=[c5,c6,c7,c8].filter(x=>x).length;
+ let dir='WAIT'; let why='';
+ if(sideways){ why='Sideway market hai, wait karo'; }
+ else if(!must){ why='4 main rule pure nahi hain, wait karo'; }
+ else if(extra>=1){ dir= last>prev?'UP':'DOWN'; why='4 main rule pure hain, '+dir+' lagao'; }
+ else { why='4 main rule pure hain, lekin confirm nahi hua, wait karo'; }
  lockTime=parseInt(document.getElementById('tf').value);
  document.getElementById('sig').innerText= dir=='WAIT'?'WAIT KARO':dir+' LAGAO'; document.getElementById('sig').style.color= dir=='WAIT'?'#ff4444':'#00ff88';
- document.getElementById('why').innerText=why; document.getElementById('pr').innerText='Price: '+last.toFixed(4)+' | RSI: '+r.toFixed(1)+' | MACD: '+macd.toFixed(3);
- let names=['1. MA 9 > MA 21','2. RSI 30-70','3. ADX > 20 Trend','4. Price > MA 9','5. Bollinger Band ke andar','6. MACD > 0','7. Stochastic 20-80','8. 2 Candle ek taraf'];
+ document.getElementById('why').innerText=why+' | ADX: '+adx.toFixed(1)+' | Sup: '+sup.toFixed(2)+' Res: '+res.toFixed(2); document.getElementById('pr').innerText='Price: '+last.toFixed(4)+' | RSI: '+r.toFixed(1)+' | MACD: '+macd.toFixed(3);
+ let names=['1. RSI 30-70 ZAROORI','2. ADX > 25 ZAROORI','3. Support / Resistance ZAROORI','4. MA 9 > MA 21 ZAROORI','5. MACD > 0','6. Stochastic 20-80','7. 2 Candle ek taraf','8. Sideway Nahi Hai'];
+ let all=[c1,c2,c3,c4,c5,c6,c7,c8];
  document.getElementById('rules').innerHTML=names.map((n,i)=>`<div class="row">${n} <b class="${all[i]?'ok':'no'}">${all[i]?'PURA':'NAHI'}</b></div>`).join('');
  if(dir=='UP') speak('Up lagao, up lagao'); else if(dir=='DOWN') speak('Down lagao, down lagao'); else speak('Wait karo, market kharab hai');
 }
