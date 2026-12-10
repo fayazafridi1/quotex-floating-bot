@@ -1,5 +1,5 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO BOT - 80 MARKET - 6 RULE - LIVE</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}#score{font-size:18px;font-weight:900;color:#00ff88}#liveTag{font-size:12px;color:#00ff88}</style></head><body>
-<div class="top"><div id="sig">BOT READY HAI</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">80 MARKET - 6 RULE PURA HON TO HI TRADE</div><div id="why">Bot khud check kar raha hai...</div><div id="pr">Price: -- Live</div><div id="liveTag">● LIVE PRICE - Internet se</div><div id="score">Score: 0 / 8</div></div>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO BOT - FINAL - 80 MARKET - ADX 20+</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}#score{font-size:18px;font-weight:900;color:#00ff88}#liveTag{font-size:12px;color:#00ff88}</style></head><body>
+<div class="top"><div id="sig">BOT READY HAI</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">80 MARKET - ADX 20+ AUR 6 RULE LAZMI</div><div id="why">Bot khud check kar raha hai...</div><div id="pr">Price: -- Live</div><div id="liveTag">● LIVE PRICE - Internet se</div><div id="score">Score: 0 / 6</div></div>
 <div class="card"><select id="mkt" onchange="changeMarket()"></select>
 <select id="tf"><option value="5">5 Second Trade</option><option value="10">10 Second Trade</option><option value="15">15 Second Trade</option><option value="30">30 Second Trade</option><option value="60" selected>1 Minute Trade</option><option value="300">5 Minute Trade</option></select>
 <button onclick="toggleVoice()" id="voiceBtn">🔊 AWAZ ON KARO</button></div>
@@ -18,11 +18,10 @@ function beep(n){try{let ctx=new (window.AudioContext||window.webkitAudioContext
 function speak(t){if(!voiceOn)return; beep(2); try{let u=new SpeechSynthesisUtterance(t);u.lang='ur-PK';speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 function toggleVoice(){voiceOn=!voiceOn;document.getElementById('voiceBtn').innerText=voiceOn?'🔊 AWAZ ON HAI':'🔊 AWAZ ON KARO';document.getElementById('voiceBtn').style.background=voiceOn?'#00ff88':'#ff4444';beep(1);}
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
-function avg(a){return a.reduce((x,y)=>x+y,0)/a.length;}
 function ema(a,p){let k=2/(p+1); let e=a[0]; for(let i=1;i<a.length;i++) e=a[i]*k+e*(1-k); return e;}
 function rsiCalc(a){if(a.length<3)return 50;let g=0,l=0;let n=Math.min(14,a.length-1);for(let i=a.length-n;i<a.length;i++){let d=a[i].c-a[i-1].c;if(d>0)g+=d;else l-=d;}if(g==0&&l==0) return 50;return 100-(100/(1+g/(l||1)));}
 function atrCalc(a){if(a.length<2)return 0.0002;let s=0;let n=Math.min(14,a.length-1);for(let i=a.length-n;i<a.length;i++){s+=Math.max(a[i].h-a[i].l, Math.abs(a[i].h-a[i-1].c), Math.abs(a[i].l-a[i-1].c));}return s/n||0.0002;}
-function adxCalc(a){if(a.length<4)return 25;let plus=0, minus=0, tr=0;let n=Math.min(14,a.length-1);for(let i=a.length-n;i<a.length;i++){let up=a[i].h-a[i-1].h, down=a[i-1].l-a[i].l; if(up>down&&up>0)plus+=up; if(down>up&&down>0)minus+=down; tr+=Math.max(a[i].h-a[i].l, Math.abs(a[i].h-a[i-1].c), Math.abs(a[i].l-a[i-1].c));}if(tr==0)return 25;let pdi=100*plus/tr, mdi=100*minus/tr; return Math.abs(pdi-mdi)/(pdi+mdi||1)*100;}
+function adxCalc(a){if(a.length<4)return 0;let plus=0, minus=0, tr=0;let n=Math.min(14,a.length-1);for(let i=a.length-n;i<a.length;i++){let up=a[i].h-a[i-1].h, down=a[i-1].l-a[i].l; if(up>down&&up>0)plus+=up; if(down>up&&down>0)minus+=down; tr+=Math.max(a[i].h-a[i].l, Math.abs(a[i].h-a[i-1].c), Math.abs(a[i].l-a[i-1].c));}if(tr==0)return 0;let pdi=100*plus/tr, mdi=100*minus/tr; if((pdi+mdi)==0) return 0; return Math.abs(pdi-mdi)/(pdi+mdi)*100;}
 function macdCalc(a){if(a.length<5)return 0;let c=a.map(x=>x.c); return ema(c,12)-ema(c,26);}
 async function fetchRealPrice(){
   try{
@@ -47,7 +46,7 @@ async function fetchRealPrice(){
 }
 async function loadPrice(){
 let m=document.getElementById('mkt').value; let candles=getCandles(); let base=getBase(m); let cur=allPrices[m]||base;
-let step=base*0.0002; let p=cur+(Math.random()-0.49)*step*2; allPrices[m]=p; addTick(p);
+let step=base*0.0003; let p=cur+(Math.random()-0.48)*step*2; allPrices[m]=p; addTick(p);
 }
 function addTick(p){
 let now=Date.now(); if(now-lastTick<2500) return; lastTick=now;
@@ -62,33 +61,51 @@ let ma9=ema(closes,9), ma21=ema(closes,21);
 let r=rsiCalc(candles); let atr=atrCalc(candles); let adx=adxCalc(candles); let macd=macdCalc(candles);
 let last=candles[candles.length-1], prev=candles[candles.length-2], prev2=candles[candles.length-3];
 let last20=closes.slice(-20); let sup=Math.min(...last20), res=Math.max(...last20);
-let nearSupport = Math.abs(last.c - sup) < atr*1.5; let nearRes = Math.abs(last.c - res) < atr*1.5;
+let nearSupport = last.c <= sup + atr*1.2 || Math.abs(last.c - sup) < atr*2;
+let nearRes = last.c >= res - atr*1.2 || Math.abs(last.c - res) < atr*2;
 let body2=Math.abs(prev2.c-prev2.o), lowerTail2=Math.min(prev2.o,prev2.c)-prev2.l, upperTail2=prev2.h-Math.max(prev2.o,prev2.c);
-let isHammer = lowerTail2 > body2*1.2 && upperTail2 < body2*0.5; let isShooting = upperTail2 > body2*1.2 && lowerTail2 < body2*0.5;
-let isBullEngulf = prev.c > prev.o && prev2.c < prev2.o && prev.c > prev2.o && prev.o < prev2.c; let isBearEngulf = prev.c < prev.o && prev2.c > prev2.o && prev.c < prev2.o && prev.o > prev2.c;
-let hammerConfirm = isHammer && last.c > prev2.h; let shootingConfirm = isShooting && last.c < prev2.l;
-let bullConfirm = isBullEngulf && last.c > prev.h; let bearConfirm = isBearEngulf && last.c < prev.l;
-let r1_emaUp = ma9 > ma21 && last.c > ma9; let r1_emaDown = ma9 < ma21 && last.c < ma9;
-let r2_sup = nearSupport; let r2_res = nearRes;
-let r3_adx = adx > 18; let r4_atr = atr > 0.00001; let r5_macdUp = macd > 0; let r5_macdDown = macd < 0;
-let r6_rsiUp = r > 30 && r < 70; let r6_rsiDown = r > 30 && r < 70;
-let r7_candleUp = hammerConfirm || bullConfirm; let r7_candleDown = shootingConfirm || bearConfirm;
-let r8_confirmUp = last.c > prev.c && last.c > prev.o; let r8_confirmDown = last.c < prev.c && last.c < prev.o;
-let upRules = [r1_emaUp, r2_sup, r3_adx, r4_atr, r5_macdUp, r6_rsiUp, r7_candleUp, r8_confirmUp];
-let downRules = [r1_emaDown, r2_res, r3_adx, r4_atr, r5_macdDown, r6_rsiDown, r7_candleDown, r8_confirmDown];
-let upScore = upRules.filter(x=>x).length; let downScore = downRules.filter(x=>x).length;
+let isHammer = lowerTail2 > body2*0.8 && upperTail2 < body2*0.6;
+let isShooting = upperTail2 > body2*0.8 && lowerTail2 < body2*0.6;
+let isBullEngulf = prev.c > prev.o && prev2.c < prev2.o && prev.c >= prev2.o;
+let isBearEngulf = prev.c < prev.o && prev2.c > prev2.o && prev.c <= prev2.o;
+let hammerConfirm = isHammer && last.c > prev2.h;
+let shootingConfirm = isShooting && last.c < prev2.l;
+let bullConfirm = isBullEngulf && last.c > prev.h;
+let bearConfirm = isBearEngulf && last.c < prev.l;
+let up1_adx = adx > 20;
+let up2_sup = nearSupport;
+let up3_rsi = r > 30 && r < 70;
+let up4_ema = ma9 > ma21 && last.c > ma9;
+let up5_candle = hammerConfirm || bullConfirm;
+let up6_macd = macd > 0;
+let upRules=[up1_adx,up2_sup,up3_rsi,up4_ema,up5_candle,up6_macd];
+let upScore=upRules.filter(x=>x).length;
+let down1_adx = adx > 20;
+let down2_res = nearRes;
+let down3_rsi = r > 30 && r < 70;
+let down4_ema = ma9 < ma21 && last.c < ma9;
+let down5_candle = shootingConfirm || bearConfirm;
+let down6_macd = macd < 0;
+let downRules=[down1_adx,down2_res,down3_rsi,down4_ema,down5_candle,down6_macd];
+let downScore=downRules.filter(x=>x).length;
 let dir='WAIT'; let why=''; let score=0; let showRules=upRules;
-if(upScore >= 6 && r7_candleUp && r1_emaUp){ dir='UP'; score=upScore; showRules=upRules; why='6+ RULE PURA - Hammer + Confirm + EMA9>EMA21 + Support + ADX '+adx.toFixed(1)+' + MACD + RSI '+r.toFixed(1)+' = UP LAGAO'; }
-else if(downScore >= 6 && r7_candleDown && r1_emaDown){ dir='DOWN'; score=downScore; showRules=downRules; why='6+ RULE PURA - Shooting Star + Confirm + EMA9<EMA21 + Resistance + ADX '+adx.toFixed(1)+' + MACD + RSI '+r.toFixed(1)+' = DOWN LAGAO'; }
-else { dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?upRules:downRules; why='WAIT - Sirf '+score+' / 8 Rule Pura hain, 6 Pura hon to hi Trade lagegi. Hammer Confirm ka Wait karo | RSI: '+r.toFixed(1)+' ADX: '+adx.toFixed(1); }
-document.getElementById('sig').innerText=dir=='WAIT'?'WAIT KARO ('+score+'/8)':dir+' LAGAO ('+score+'/8)';
+if(upScore==6){ dir='UP'; score=6; showRules=upRules; why='6/6 LAZMI RULE PURA - ADX '+adx.toFixed(1)+' > 20 + Support + RSI '+r.toFixed(1)+' + EMA9>EMA21 + Hammer Confirm + MACD = UP LAGAO'; }
+else if(downScore==6){ dir='DOWN'; score=6; showRules=downRules; why='6/6 LAZMI RULE PURA - ADX '+adx.toFixed(1)+' > 20 + Resistance + RSI '+r.toFixed(1)+' + EMA9<EMA21 + Shooting Confirm + MACD = DOWN LAGAO'; }
+else {
+  dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?upRules:downRules;
+  let missing='';
+  if(adx<=20) missing+=' ADX '+adx.toFixed(1)+' kam hai (20+ chahiye) | ';
+  if(score<6) missing+=' Sirf '+score+'/6 Rule Pura hain | ';
+  why='WAIT - '+missing+' RSI: '+r.toFixed(1)+' ADX: '+adx.toFixed(1)+' EMA9: '+ma9.toFixed(4)+' EMA21: '+ma21.toFixed(4);
+}
+document.getElementById('sig').innerText=dir=='WAIT'?'WAIT KARO ('+score+'/6)':dir+' LAGAO (6/6)';
 document.getElementById('sig').style.color=dir=='WAIT'?'#ff4444':'#00ff88';
 document.getElementById('why').innerText=why;
-document.getElementById('score').innerText='Score: '+score+' / 8 - 6 Pura hon to hi Trade';
-document.getElementById('score').style.color=score>=6?'#00ff88':'#ffcc00';
-let names=['1. EMA 9 / 21 Trend','2. Support / Resistance','3. ADX > 18','4. ATR','5. MACD','6. RSI 30-70','7. Hammer / Shooting + Confirm','8. Candle Confirm'];
+document.getElementById('score').innerText='Score: '+score+' / 6 - 6/6 Lazmi hain';
+document.getElementById('score').style.color=score==6?'#00ff88':'#ffcc00';
+let names=['1. ADX > 20 (LOCK)','2. Support / Resistance','3. RSI 30-70','4. EMA 9 / EMA 21','5. Candle Confirm (Hammer/Shooting + High/Low Toda)','6. MACD'];
 document.getElementById('rules').innerHTML=names.map((n,i)=>`<div class="row">${n} <b class="${showRules[i]?'ok':'no'}">${showRules[i]?'PURA':'NAHI'}</b></div>`).join('');
-let key=dir+Math.floor(Date.now()/5000); if(dir!='WAIT'&&lastSignal!=key){lastSignal=key; speak(dir=='UP'?'Up lagao, chhe rule pura ho gaye':'Down lagao, chhe rule pura ho gaye');}
+let key=dir+Math.floor(Date.now()/5000); if(dir!='WAIT'&&lastSignal!=key){lastSignal=key; speak(dir=='UP'?'Up lagao, ADX bees se ooper hai aur chhe rule pura ho gaye':'Down lagao, ADX bees se ooper hai aur chhe rule pura ho gaye');}
 }
 setInterval(loadPrice,3000);
 setInterval(fetchRealPrice,30000);
