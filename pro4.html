@@ -1,5 +1,5 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO BOT - SYNC + OFFSET - 80 MARKET</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}input{width:100%;padding:12px;border-radius:10px;background:#000;color:#fff;margin-top:5px;border:2px solid #ffcc00;text-align:center;font-size:18px;font-weight:900}#score{font-size:18px;font-weight:900;color:#00ff88}#liveTag{font-size:12px;color:#00ff88}#mode{font-size:16px;font-weight:900;color:#00ccff}</style></head><body>
-<div class="top"><div id="mode">MODE: CHECK KAR RAHA HAI...</div><div id="sig">BOT READY HAI</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">80 MARKET - TREND + SIDEWAY - SYNC ON</div><div id="why">Bot khud check kar raha hai...</div><div id="pr">Price: -- Live</div><div id="liveTag">● LIVE PRICE - Internet se</div><div id="score">Score: 0 / 6</div><div id="timeSync" style="font-size:13px;color:#00ff88;font-weight:900">✅ SYNC ON - Neeche farq likho, Time mil jayega</div></div>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO BOT - ADX 32 + RSI 70/30 - 80 MARKET</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}input{width:100%;padding:12px;border-radius:10px;background:#000;color:#fff;margin-top:5px;border:2px solid #ffcc00;text-align:center;font-size:18px;font-weight:900}#score{font-size:18px;font-weight:900;color:#00ff88}#liveTag{font-size:12px;color:#00ff88}#mode{font-size:16px;font-weight:900;color:#00ccff}</style></head><body>
+<div class="top"><div id="mode">MODE: CHECK KAR RAHA HAI...</div><div id="sig">BOT READY HAI</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">80 MARKET - ADX 32 STRONG TREND + SIDEWAY + RSI - SYNC ON</div><div id="why">Bot khud check kar raha hai...</div><div id="pr">Price: -- Live</div><div id="liveTag">● LIVE PRICE - Internet se</div><div id="score">Score: 0 / 6</div><div id="rsiShow" style="font-size:15px;font-weight:900;color:#ffcc00;margin-top:5px">RSI: -- | ADX: --</div><div id="timeSync" style="font-size:13px;color:#00ff88;font-weight:900">✅ SYNC ON - Neeche farq likho, Time mil jayega</div></div>
 <div class="card"><select id="mkt" onchange="changeMarket()"></select>
 <select id="tf"><option value="5">5 Second Trade</option><option value="10">10 Second Trade</option><option value="15">15 Second Trade</option><option value="30">30 Second Trade</option><option value="60" selected>1 Minute Trade</option><option value="300">5 Minute Trade</option></select>
 <div style="margin-top:10px;background:#000;padding:10px;border-radius:10px;border:2px solid #ffcc00"><div style="font-size:14px;color:#ffcc00;font-weight:900">⏰ TIME KA FARQ YAHAN LIKHO</div><div style="font-size:12px;color:#fff;margin-top:3px">Agar Bot 20 sec PEECHE hai to +20 likho<br>Agar Bot 20 sec AAGE hai to -20 likho</div><input type="number" id="timeOffset" value="0" placeholder="Jaise +20 ya -20" onchange="saveOffset()"><div id="offsetShow" style="font-size:12px;color:#00ff88;margin-top:5px">Abhi Offset: 0 sec - Koi farq nahi</div></div>
@@ -23,9 +23,7 @@ function saveOffset(){
 function getTradeLeft(){
   let tf=parseInt(document.getElementById('tf').value)||60;
   let elapsed = Math.floor((Date.now() - pageStartTime)/1000);
-  // Offset yahan lagta hai - jo farq aap neeche likhoge, wo yahan add ho jayega
   let left = tf - (elapsed % tf) + timeOffsetSec;
-  // Agar left 60 se zyada ya 0 se kam ho jaye to wapas 1-60 ke andar le aao
   while(left>tf) left-=tf;
   while(left<=0) left+=tf;
   return left;
@@ -90,34 +88,58 @@ let hammerConfirm = isHammer && last.c > prev2.h;
 let shootingConfirm = isShooting && last.c < prev2.l;
 let bullConfirm = isBullEngulf && last.c > prev.h;
 let bearConfirm = isBearEngulf && last.c < prev.l;
+// === AAP WALA NAYA RULE: ADX 32+ STRONG TREND ===
+let strongTrend = adx >= 32;
 let isTrend = adx > 20;
-document.getElementById('mode').innerText = isTrend ? 'MODE: 🔥 TREND MODE (ADX '+adx.toFixed(1)+' > 20)' : 'MODE: ↔️ SIDEWAY MODE (ADX '+adx.toFixed(1)+' < 20)';
-document.getElementById('mode').style.color = isTrend ? '#ff8800' : '#00ccff';
+let rsiAt70 = r >= 65 && r <= 72;
+let rsiAbove70 = r > 72;
+let rsiAt30 = r >= 28 && r <= 35;
+let rsiBelow30 = r < 28;
+document.getElementById('rsiShow').innerText = 'RSI: '+r.toFixed(1)+' | ADX: '+adx.toFixed(1)+' '+(strongTrend?'🔥 STRONG TREND 32+':'')+' '+(rsiAbove70?'⛔ RSI 70 se upar - RUK JAO':rsiBelow30?'⛔ RSI 30 se neeche - RUK JAO':rsiAt70?'✅ RSI 70 pe ruka - UP lagao':rsiAt30?'✅ RSI 30 pe ruka - DOWN lagao':'');
+document.getElementById('rsiShow').style.color = rsiAbove70||rsiBelow30?'#ff4444':'#ffcc00';
+document.getElementById('mode').innerText = strongTrend ? 'MODE: 🔥🔥 STRONG TREND MODE (ADX '+adx.toFixed(1)+' > 32)' : isTrend ? 'MODE: 🔥 TREND MODE (ADX '+adx.toFixed(1)+' > 20)' : 'MODE: ↔️ SIDEWAY MODE (ADX '+adx.toFixed(1)+' < 20)';
+document.getElementById('mode').style.color = strongTrend ? '#ff0000' : isTrend ? '#ff8800' : '#00ccff';
 let dir='WAIT'; let why=''; let score=0; let showRules=[]; let names=[];
-if(isTrend){
-  let upRules=[adx>20, nearSupport, r>30&&r<70, ma9>ma21&&last.c>ma9, hammerConfirm||bullConfirm, macd>0];
-  let downRules=[adx>20, nearRes, r>30&&r<70, ma9<ma21&&last.c<ma9, shootingConfirm||bearConfirm, macd<0];
+if(strongTrend){
+  // STRONG TREND MODE - AAP WALA RULE
+  // ADX 32+ + RSI 70 pe ruka + Market upar = UP, RSI 72 se upar = RUK JAO
+  // ADX 32+ + RSI 30 pe ruka + Market neeche = DOWN, RSI 28 se neeche = RUK JAO
+  let upStrong = adx>=32 && rsiAt70 && ma9>ma21 && macd>0 && last.c>prev.c;
+  let downStrong = adx>=32 && rsiAt30 && ma9<ma21 && macd<0 && last.c<prev.c;
+  names=['1. ADX 32+ Strong Trend','2. RSI 70 pe ruka (UP) / 30 pe ruka (DOWN)','3. EMA 9 / EMA 21','4. MACD','5. Candle Upar / Neeche'];
+  if(upStrong){ dir='UP'; score=5; showRules=[true,true,true,true,true]; why='🔥🔥 STRONG TREND - ADX '+adx.toFixed(1)+' 32+ hai + RSI '+r.toFixed(1)+' 70 pe ruka hai + Market upar ja raha hai = UP LAGAO - Jab RSI 72 se upar jaye to RUK JANA'; }
+  else if(downStrong){ dir='DOWN'; score=5; showRules=[true,true,true,true,true]; why='🔥🔥 STRONG TREND - ADX '+adx.toFixed(1)+' 32+ hai + RSI '+r.toFixed(1)+' 30 pe ruka hai + Market neeche ja raha hai = DOWN LAGAO - Jab RSI 28 se neeche jaye to RUK JANA'; }
+  else if(rsiAbove70){ dir='WAIT'; score=2; showRules=[true,false,false,false,false]; why='⛔ STRONG TREND - RSI '+r.toFixed(1)+' 72 se UPAR chala gaya - Ab UP MAT LAGAO - RUK JAO - Market bahut upar chala gaya'; }
+  else if(rsiBelow30){ dir='WAIT'; score=2; showRules=[true,false,false,false,false]; why='⛔ STRONG TREND - RSI '+r.toFixed(1)+' 28 se NEECHE chala gaya - Ab DOWN MAT LAGAO - RUK JAO - Market bahut neeche aa gaya'; }
+  else { dir='WAIT'; score=2; showRules=[true,false,false,false,false]; why='STRONG TREND WAIT - ADX '+adx.toFixed(1)+' 32+ hai lekin RSI '+r.toFixed(1)+' abhi 70 ya 30 pe nahi ruka - 70 ya 30 pe rukne ka wait karo'; }
+} else if(isTrend){
+  let upRules=[adx>20, nearSupport, r>35&&r<70, ma9>ma21&&last.c>ma9, hammerConfirm||bullConfirm, macd>0];
+  let downRules=[adx>20, nearRes, r>30&&r<65, ma9<ma21&&last.c<ma9, shootingConfirm||bearConfirm, macd<0];
+  if(r>72) upRules=[false,false,false,false,false,false];
+  if(r<28) downRules=[false,false,false,false,false,false];
   let upScore=upRules.filter(x=>x).length; let downScore=downRules.filter(x=>x).length;
-  names=['1. ADX > 20','2. Support / Resistance','3. RSI 30-70','4. EMA 9 / EMA 21','5. Candle Confirm','6. MACD'];
-  if(upScore==6){ dir='UP'; score=6; showRules=upRules; why='🔥 TREND MODE - 6/6 PURA - ADX '+adx.toFixed(1)+' > 20 + Support + RSI '+r.toFixed(1)+' + EMA9>EMA21 + Hammer Confirm + MACD = UP LAGAO'; }
-  else if(downScore==6){ dir='DOWN'; score=6; showRules=downRules; why='🔥 TREND MODE - 6/6 PURA - ADX '+adx.toFixed(1)+' > 20 + Resistance + RSI '+r.toFixed(1)+' + EMA9<EMA21 + Shooting Confirm + MACD = DOWN LAGAO'; }
-  else { dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?upRules:downRules; why='TREND MODE WAIT - Sirf '+score+'/6 Pura | ADX: '+adx.toFixed(1)+' RSI: '+r.toFixed(1); }
+  names=['1. ADX > 20','2. Support / Resistance','3. RSI 35-70 (UP) / 30-65 (DOWN)','4. EMA 9 / EMA 21','5. Candle Confirm','6. MACD'];
+  if(upScore==6){ dir='UP'; score=6; showRules=upRules; why='🔥 TREND MODE - 6/6 PURA - RSI '+r.toFixed(1)+' SAFE hai + Support + EMA + MACD = UP LAGAO'; }
+  else if(downScore==6){ dir='DOWN'; score=6; showRules=downRules; why='🔥 TREND MODE - 6/6 PURA - RSI '+r.toFixed(1)+' SAFE hai + Resistance + EMA + MACD = DOWN LAGAO'; }
+  else { dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?upRules:downRules; why='TREND MODE WAIT - Sirf '+score+'/6 Pura | RSI: '+r.toFixed(1)+' ADX: '+adx.toFixed(1); }
 } else {
-  let sideUpRules=[adx<=20, nearSupport, r<45, hammerConfirm||bullConfirm||(last.c>prev.c&&last.c>prev.o)];
-  let sideDownRules=[adx<=20, nearRes, r>55, shootingConfirm||bearConfirm||(last.c<prev.c&&last.c<prev.o)];
+  let sideUpRules=[adx<=20, nearSupport, r<45&&r>25, hammerConfirm||bullConfirm||(last.c>prev.c&&last.c>prev.o)];
+  let sideDownRules=[adx<=20, nearRes, r>55&&r<75, shootingConfirm||bearConfirm||(last.c<prev.c&&last.c<prev.o)];
+  if(r<28) sideDownRules=[false,false,false,false];
+  if(r>72) sideUpRules=[false,false,false,false];
   let upScore=sideUpRules.filter(x=>x).length; let downScore=sideDownRules.filter(x=>x).length;
-  names=['1. ADX < 20 (Sideway)','2. Support / Resistance','3. RSI (UP <45 / DOWN >55)','4. Candle Confirm (Hammer/Shooting)'];
-  if(upScore==4){ dir='UP'; score=4; showRules=sideUpRules; why='↔️ SIDEWAY MODE - 4/4 PURA - ADX '+adx.toFixed(1)+' < 20 + Support par hai + RSI '+r.toFixed(1)+' + Hammer Confirm = UP LAGAO (Support se Bounce)'; }
-  else if(downScore==4){ dir='DOWN'; score=4; showRules=sideDownRules; why='↔️ SIDEWAY MODE - 4/4 PURA - ADX '+adx.toFixed(1)+' < 20 + Resistance par hai + RSI '+r.toFixed(1)+' + Shooting Confirm = DOWN LAGAO (Resistance se Bounce)'; }
-  else { dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?sideUpRules:sideDownRules; why='SIDEWAY MODE WAIT - Sirf '+score+'/4 Pura | Price beech mein hai, Support ya Resistance ka wait karo | ADX: '+adx.toFixed(1)+' RSI: '+r.toFixed(1); }
+  names=['1. ADX < 20 (Sideway)','2. Support / Resistance','3. RSI + 30/70 Safety','4. Candle Confirm (Hammer/Shooting)'];
+  if(upScore==4){ dir='UP'; score=4; showRules=sideUpRules; why='↔️ SIDEWAY MODE - 4/4 PURA - RSI '+r.toFixed(1)+' + Support par Close + Hammer = UP LAGAO (Support se Bounce)'; }
+  else if(downScore==4){ dir='DOWN'; score=4; showRules=sideDownRules; why='↔️ SIDEWAY MODE - 4/4 PURA - RSI '+r.toFixed(1)+' + Resistance par Close + Shooting = DOWN LAGAO (Resistance se Bounce)'; }
+  else { dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?sideUpRules:sideDownRules; why='SIDEWAY MODE WAIT - Sirf '+score+'/4 Pura | RSI: '+r.toFixed(1)+' - Support ya Resistance ka wait karo'; }
 }
-document.getElementById('sig').innerText=dir=='WAIT'? (isTrend?'WAIT KARO ('+score+'/6)':'WAIT KARO ('+score+'/4) - SIDEWAY') : dir+' LAGAO ('+score+'/'+(isTrend?6:4)+')';
+document.getElementById('sig').innerText=dir=='WAIT'? (strongTrend?'WAIT KARO - STRONG TREND':isTrend?'WAIT KARO ('+score+'/6)':'WAIT KARO ('+score+'/4) - SIDEWAY') : dir+' LAGAO ('+score+'/'+(strongTrend?5:isTrend?6:4)+')';
 document.getElementById('sig').style.color=dir=='WAIT'?'#ff4444':'#00ff88';
 document.getElementById('why').innerText=why;
-document.getElementById('score').innerText= isTrend ? 'Score: '+score+' / 6 - TREND MODE' : 'Score: '+score+' / 4 - SIDEWAY MODE';
-document.getElementById('score').style.color=(isTrend&&score==6)||(!isTrend&&score==4)?'#00ff88':'#ffcc00';
+document.getElementById('score').innerText= strongTrend ? 'Score: '+score+' / 5 - STRONG TREND MODE (ADX 32+)' : isTrend ? 'Score: '+score+' / 6 - TREND MODE' : 'Score: '+score+' / 4 - SIDEWAY MODE';
+document.getElementById('score').style.color=(strongTrend&&score==5)||(isTrend&&score==6)||(!isTrend&&!strongTrend&&score==4)?'#00ff88':'#ffcc00';
 document.getElementById('rules').innerHTML=names.map((n,i)=>`<div class="row">${n} <b class="${showRules[i]?'ok':'no'}">${showRules[i]?'PURA':'NAHI'}</b></div>`).join('');
-let key=dir+Math.floor(Date.now()/5000)+isTrend; if(dir!='WAIT'&&lastSignal!=key){lastSignal=key; if(isTrend) speak(dir=='UP'?'Trend mode, Up lagao':'Trend mode, Down lagao'); else speak(dir=='UP'?'Sideway mode, Support se Up lagao':'Sideway mode, Resistance se Down lagao');}
+let key=dir+Math.floor(Date.now()/5000)+isTrend+strongTrend; if(dir!='WAIT'&&lastSignal!=key){lastSignal=key; if(strongTrend) speak(dir=='UP'?'Strong trend, Adx battis se upar, Rsi sattar pe ruka, Up lagao':'Strong trend, Adx battis se upar, Rsi tees pe ruka, Down lagao'); else if(isTrend) speak(dir=='UP'?'Trend mode, Up lagao':'Trend mode, Down lagao'); else speak(dir=='UP'?'Sideway mode, Support se Up lagao':'Sideway mode, Resistance se Down lagao');}
 }
 setInterval(loadPrice,3000);
 setInterval(fetchRealPrice,30000);
