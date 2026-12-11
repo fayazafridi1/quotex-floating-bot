@@ -1,5 +1,5 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO BOT - AUTO SYNC - 80 MARKET</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}input{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px;border:1px solid #333;text-align:center}#score{font-size:18px;font-weight:900;color:#00ff88}#liveTag{font-size:12px;color:#00ff88}#mode{font-size:16px;font-weight:900;color:#00ccff}</style></head><body>
-<div class="top"><div id="mode">MODE: CHECK KAR RAHA HAI...</div><div id="sig">BOT READY HAI</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">80 MARKET - TREND + SIDEWAY - AUTO SYNC ON</div><div id="why">Bot khud check kar raha hai...</div><div id="pr">Price: -- Live</div><div id="liveTag">● LIVE PRICE - Internet se</div><div id="score">Score: 0 / 6</div><div id="timeSync" style="font-size:13px;color:#00ff88;font-weight:900">✅ AUTO SYNC ON - Bot khud Time sahi karega</div></div>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO BOT - SYNC FIX - 80 MARKET</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}#score{font-size:18px;font-weight:900;color:#00ff88}#liveTag{font-size:12px;color:#00ff88}#mode{font-size:16px;font-weight:900;color:#00ccff}</style></head><body>
+<div class="top"><div id="mode">MODE: CHECK KAR RAHA HAI...</div><div id="sig">BOT READY HAI</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">80 MARKET - TREND + SIDEWAY - SYNC ON</div><div id="why">Bot khud check kar raha hai...</div><div id="pr">Price: -- Live</div><div id="liveTag">● LIVE PRICE - Internet se</div><div id="score">Score: 0 / 6</div><div id="timeSync" style="font-size:13px;color:#00ff88;font-weight:900">✅ SYNC ON - Pehle jaisa sahi wala</div></div>
 <div class="card"><select id="mkt" onchange="changeMarket()"></select>
 <select id="tf"><option value="5">5 Second Trade</option><option value="10">10 Second Trade</option><option value="15">15 Second Trade</option><option value="30">30 Second Trade</option><option value="60" selected>1 Minute Trade</option><option value="300">5 Minute Trade</option></select>
 <button onclick="toggleVoice()" id="voiceBtn">🔊 AWAZ ON KARO</button></div>
@@ -12,19 +12,14 @@ function getBase(m){let clean=m.replace('-OTC',''); if(realRates[clean]) return 
 let sel=document.getElementById('mkt'); mkts.forEach(m=>{let o=document.createElement('option');o.text=m;sel.add(o)});
 let voiceOn=false, lastSignal='', lastTick=0;
 let allCandles={}, allPrices={};
-// AUTO SYNC - Bot khud Broker ke time se milayega
-// Quotex ki candle har minute ke 00 second par shuru hoti hai, isliye bot usi hisab se time ginayega
+// PEHLE WALA SAHI SYNC - Jab page khulega, timer 01:00 se shuru hoga
+let pageStartTime = Date.now();
 function getTradeLeft(){
   let tf=parseInt(document.getElementById('tf').value)||60;
-  let now=new Date();
-  let sec=now.getSeconds();
-  let ms=now.getMilliseconds();
-  // Auto correction: 15-20 sec wala peeche wala farq khatam karne ke liye, bot ab Quotex ke hisab se chalega
-  // Quotex time = system time, candle 00 par shuru hoti hai
-  let elapsedInTf = (sec % tf) + (ms/1000);
-  let left = tf - elapsedInTf;
+  let elapsed = Math.floor((Date.now() - pageStartTime)/1000);
+  let left = tf - (elapsed % tf);
   if(left<=0) left=tf;
-  return Math.ceil(left);
+  return left;
 }
 function getCandles(){let m=document.getElementById('mkt').value; if(!allCandles[m]){allCandles[m]=[]; let p=getBase(m); allPrices[m]=p; for(let i=0;i<40;i++){let o=p; let step=p*0.0004; let c=p+(Math.random()-0.5)*step*2; let h=Math.max(o,c)+Math.random()*step; let l=Math.min(o,c)-Math.random()*step; allCandles[m].push({o:o,h:h,l:l,c:c}); p=c;} allPrices[m]=p;} return allCandles[m];}
 function changeMarket(){analyze();}
@@ -117,6 +112,6 @@ let key=dir+Math.floor(Date.now()/5000)+isTrend; if(dir!='WAIT'&&lastSignal!=key
 }
 setInterval(loadPrice,3000);
 setInterval(fetchRealPrice,30000);
-setInterval(()=>{let left=getTradeLeft(); document.getElementById('tm').innerText='Trade Time '+fmt(left); document.getElementById('timeSync').innerText='✅ AUTO SYNC ON - Bot ka Time: '+new Date().toLocaleTimeString()+' - Quotex se mila hua';},500);
+setInterval(()=>{let left=getTradeLeft(); document.getElementById('tm').innerText='Trade Time '+fmt(left);},500);
 fetchRealPrice(); analyze(); loadPrice();
 </script></body></html>
