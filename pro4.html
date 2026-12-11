@@ -123,4 +123,41 @@ else if(strongTrend){
   names=['1. ADX 32+ Strong Trend','2. RSI 70 pe ruka (UP) / 30 pe ruka (DOWN)','3. EMA 9 / EMA 21','4. MACD','5. Candle Upar / Neeche','6. CHOPPY FILTER - CLEAN'];
   if(upStrong){ dir='UP'; score=5; showRules=[true,true,true,true,true,true]; why='🔥🔥 STRONG TREND - ADX '+adx.toFixed(1)+' 32+ hai + RSI '+r.toFixed(1)+' 70 pe ruka hai + Market upar ja raha hai + CHOPPY NAHI HAI = UP LAGAO'; }
   else if(downStrong){ dir='DOWN'; score=5; showRules=[true,true,true,true,true,true]; why='🔥🔥 STRONG TREND - ADX '+adx.toFixed(1)+' 32+ hai + RSI '+r.toFixed(1)+' 30 pe ruka hai + Market neeche ja raha hai + CHOPPY NAHI HAI = DOWN LAGAO'; }
-  else if(rsiAbove70){
+  else if(rsiAbove70){ dir='WAIT'; score=2; showRules=[true,false,false,false,false,true]; why='⛔ STRONG TREND - RSI '+r.toFixed(1)+' 72 se UPAR - Ab UP MAT LAGAO - RUK JAO'; }
+  else if(rsiBelow30){ dir='WAIT'; score=2; showRules=[true,false,false,false,false,true]; why='⛔ STRONG TREND - RSI '+r.toFixed(1)+' 28 se NEECHE - Ab DOWN MAT LAGAO - RUK JAO'; }
+  else { dir='WAIT'; score=2; showRules=[true,false,false,false,false,true]; why='STRONG TREND WAIT - ADX '+adx.toFixed(1)+' 32+ hai lekin RSI '+r.toFixed(1)+' abhi 70 ya 30 pe nahi ruka'; }
+} else if(isTrend){
+  let upRules=[adx>20, nearSupport, r>35&&r<70, ma9>ma21&&last.c>ma9, hammerConfirm||bullConfirm, macd>0];
+  let downRules=[adx>20, nearRes, r>30&&r<65, ma9<ma21&&last.c<ma9, shootingConfirm||bearConfirm, macd<0];
+  if(r>72) upRules=[false,false,false,false,false,false];
+  if(r<28) downRules=[false,false,false,false,false,false];
+  let upScore=upRules.filter(x=>x).length; let downScore=downRules.filter(x=>x).length;
+  names=['1. ADX > 20','2. Support / Resistance','3. RSI 35-70 (UP) / 30-65 (DOWN)','4. EMA 9 / EMA 21','5. Candle Confirm','6. MACD'];
+  if(upScore==6){ dir='UP'; score=6; showRules=upRules; why='🔥 TREND MODE - 6/6 PURA - RSI '+r.toFixed(1)+' SAFE hai + Support + EMA + MACD + CLEAN MARKET = UP LAGAO'; }
+  else if(downScore==6){ dir='DOWN'; score=6; showRules=downRules; why='🔥 TREND MODE - 6/6 PURA - RSI '+r.toFixed(1)+' SAFE hai + Resistance + EMA + MACD + CLEAN MARKET = DOWN LAGAO'; }
+  else { dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?upRules:downRules; why='TREND MODE WAIT - Sirf '+score+'/6 Pura | RSI: '+r.toFixed(1)+' ADX: '+adx.toFixed(1); }
+} else {
+  let sideUpRules=[adx<=20, nearSupport, r<45&&r>25, hammerConfirm||bullConfirm||(last.c>prev.c&&last.c>prev.o)];
+  let sideDownRules=[adx<=20, nearRes, r>55&&r<75, shootingConfirm||bearConfirm||(last.c<prev.c&&last.c<prev.o)];
+  if(r<28) sideDownRules=[false,false,false,false];
+  if(r>72) sideUpRules=[false,false,false,false];
+  let upScore=sideUpRules.filter(x=>x).length; let downScore=sideDownRules.filter(x=>x).length;
+  names=['1. ADX < 20 (Sideway)','2. Support / Resistance','3. RSI + 30/70 Safety','4. Candle Confirm (Hammer/Shooting)'];
+  if(upScore==4){ dir='UP'; score=4; showRules=sideUpRules; why='↔️ SIDEWAY MODE - 4/4 PURA - RSI '+r.toFixed(1)+' + Support par Close + Hammer + CLEAN = UP LAGAO'; }
+  else if(downScore==4){ dir='DOWN'; score=4; showRules=sideDownRules; why='↔️ SIDEWAY MODE - 4/4 PURA - RSI '+r.toFixed(1)+' + Resistance par Close + Shooting + CLEAN = DOWN LAGAO'; }
+  else { dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?sideUpRules:sideDownRules; why='SIDEWAY MODE WAIT - Sirf '+score+'/4 Pura | RSI: '+r.toFixed(1); }
+}
+document.getElementById('sig').innerText=dir=='WAIT'? (choppy.isChoppy?'⛔ NO TRADE - CHOPPY MARKET':strongTrend?'WAIT KARO - STRONG TREND':isTrend?'WAIT KARO ('+score+'/6)':'WAIT KARO ('+score+'/4) - SIDEWAY') : dir+' LAGAO ('+score+'/'+(strongTrend?5:isTrend?6:4)+')';
+document.getElementById('sig').style.color=dir=='WAIT'?'#ff4444':'#00ff88';
+document.getElementById('why').innerText=why;
+document.getElementById('score').innerText= choppy.isChoppy ? 'Score: 0 - CHOPPY - NO TRADE' : strongTrend ? 'Score: '+score+' / 5 - STRONG TREND MODE (ADX 32+)' : isTrend ? 'Score: '+score+' / 6 - TREND MODE' : 'Score: '+score+' / 4 - SIDEWAY MODE';
+document.getElementById('score').style.color=(strongTrend&&score==5)||(isTrend&&score==6)||(!isTrend&&!strongTrend&&score==4)?'#00ff88':'#ffcc00';
+document.getElementById('rules').innerHTML=names.map((n,i)=>`<div class="row">${n} <b class="${showRules[i]?'ok':'no'}">${showRules[i]?'PURA':'NAHI'}</b></div>`).join('');
+let key=dir+Math.floor(Date.now()/5000)+isTrend+strongTrend+choppy.isChoppy; if(dir!='WAIT'&&lastSignal!=key){lastSignal=key; if(strongTrend) speak(dir=='UP'?'Strong trend, Adx battis se upar, Rsi sattar pe ruka, Up lagao':'Strong trend, Adx battis se upar, Rsi tees pe ruka, Down lagao'); else if(isTrend) speak(dir=='UP'?'Trend mode, Up lagao':'Trend mode, Down lagao'); else speak(dir=='UP'?'Sideway mode, Support se Up lagao':'Sideway mode, Resistance se Down lagao');}
+if(choppy.isChoppy && lastSignal!== 'CHOPPY'+Math.floor(Date.now()/10000)){ lastSignal='CHOPPY'+Math.floor(Date.now()/10000); speak('Choppy market, no trade, wait karo'); }
+}
+setInterval(loadPrice,3000);
+setInterval(fetchRealPrice,30000);
+setInterval(()=>{let left=getTradeLeft(); document.getElementById('tm').innerText='Trade Time '+fmt(left);},500);
+fetchRealPrice(); analyze(); loadPrice();
+</script></body></html>
