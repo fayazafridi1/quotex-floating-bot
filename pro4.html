@@ -1,17 +1,40 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO BOT - TREND + SIDEWAY - 80 MARKET</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}#score{font-size:18px;font-weight:900;color:#00ff88}#liveTag{font-size:12px;color:#00ff88}#mode{font-size:16px;font-weight:900;color:#00ccff}</style></head><body>
-<div class="top"><div id="mode">MODE: CHECK KAR RAHA HAI...</div><div id="sig">BOT READY HAI</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">80 MARKET - TREND + SIDEWAY DONO MODE</div><div id="why">Bot khud check kar raha hai...</div><div id="pr">Price: -- Live</div><div id="liveTag">● LIVE PRICE - Internet se</div><div id="score">Score: 0 / 6</div></div>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO BOT - TIME SYNC FIX - 80 MARKET</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}input{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px;border:1px solid #333;text-align:center}#score{font-size:18px;font-weight:900;color:#00ff88}#liveTag{font-size:12px;color:#00ff88}#mode{font-size:16px;font-weight:900;color:#00ccff}</style></head><body>
+<div class="top"><div id="mode">MODE: CHECK KAR RAHA HAI...</div><div id="sig">BOT READY HAI</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">80 MARKET - TREND + SIDEWAY - TIME SYNC</div><div id="why">Bot khud check kar raha hai...</div><div id="pr">Price: -- Live</div><div id="liveTag">● LIVE PRICE - Internet se</div><div id="score">Score: 0 / 6</div><div id="timeSync" style="font-size:12px;color:#ffcc00">Time Sync: Ho raha hai...</div></div>
 <div class="card"><select id="mkt" onchange="changeMarket()"></select>
 <select id="tf"><option value="5">5 Second Trade</option><option value="10">10 Second Trade</option><option value="15">15 Second Trade</option><option value="30">30 Second Trade</option><option value="60" selected>1 Minute Trade</option><option value="300">5 Minute Trade</option></select>
+<label style="font-size:13px;color:#ffcc00">Agar phir bhi 15-20 sec farq ho to yahan likho (jaise -20 ya +15)</label>
+<input type="number" id="timeOffset" value="0" placeholder="Time Offset Second me likho - jaise -20" onchange="saveOffset()">
 <button onclick="toggleVoice()" id="voiceBtn">🔊 AWAZ ON KARO</button></div>
 <div class="card" id="rules"></div>
 <script>
 let mkts=["EUR/USD","GBP/USD","USD/JPY","AUD/USD","USD/CHF","EUR/GBP","EUR/JPY","GBP/JPY","AUD/JPY","USD/CAD","NZD/USD","EUR/AUD","EUR/CAD","GBP/CAD","AUD/CAD","AUD/NZD","CAD/JPY","CHF/JPY","EUR/NZD","GBP/AUD","USD/INR","EUR/CHF","NZD/JPY","GBP/NZD","NZD/CHF","CAD/CHF","USD/EGP","USD/ARS","USD/MXN","USD/BDT","USD/PHP","AUD/CHF","GBP/CHF","USD/DZD","USD/BRL","NZD/CAD","USD/IDR","USD/COP","USD/NGN","USD/PKR","EUR/USD-OTC","GBP/USD-OTC","USD/JPY-OTC","AUD/USD-OTC","EUR/GBP-OTC","USD/CHF-OTC","EUR/JPY-OTC","GBP/JPY-OTC","AUD/JPY-OTC","USD/CAD-OTC","NZD/USD-OTC","EUR/AUD-OTC","EUR/CAD-OTC","GBP/CAD-OTC","AUD/CAD-OTC","USD/INR-OTC","EUR/CHF-OTC","NZD/JPY-OTC","GBP/NZD-OTC","EUR/NZD-OTC","AUD/NZD-OTC","CAD/JPY-OTC","CHF/JPY-OTC","USD/BRL-OTC","EUR/BRL-OTC","USD/DZD-OTC","NZD/CAD-OTC","USD/IDR-OTC","USD/COP-OTC","USD/NGN-OTC","USD/PKR-OTC","NZD/CHF-OTC","CAD/CHF-OTC","USD/EGP-OTC","USD/ARS-OTC","USD/MXN-OTC","USD/BDT-OTC","USD/PHP-OTC","AUD/CHF-OTC","GBP/CHF-OTC"];
 let basePrices={"EUR/USD":1.0883,"GBP/USD":1.27,"USD/JPY":149.5,"AUD/USD":0.65,"USD/CHF":0.88,"EUR/GBP":0.85,"EUR/JPY":162.5,"GBP/JPY":190.2,"AUD/JPY":97.5,"USD/CAD":1.35,"NZD/USD":0.61,"EUR/AUD":1.67,"EUR/CAD":1.47,"GBP/CAD":1.71,"AUD/CAD":0.88,"AUD/NZD":1.06,"CAD/JPY":110.5,"CHF/JPY":169.5,"EUR/NZD":1.78,"GBP/AUD":1.95,"USD/INR":83.2,"EUR/CHF":0.95,"NZD/JPY":91.5,"GBP/NZD":2.08,"NZD/CHF":0.53,"CAD/CHF":0.65,"USD/EGP":48.5,"USD/ARS":880,"USD/MXN":17.2,"USD/BDT":110.5,"USD/PHP":56.2,"AUD/CHF":0.57,"GBP/CHF":1.11,"USD/DZD":134,"USD/BRL":5.05,"NZD/CAD":0.82,"USD/IDR":15600,"USD/COP":3900,"USD/NGN":1500,"USD/PKR":278};
-let realRates={};
+let realRates={}; let timeOffsetSec=0; let serverDiff=0;
 function getBase(m){let clean=m.replace('-OTC',''); if(realRates[clean]) return realRates[clean]; return basePrices[clean]||1.08;}
 let sel=document.getElementById('mkt'); mkts.forEach(m=>{let o=document.createElement('option');o.text=m;sel.add(o)});
 let voiceOn=false, lastSignal='', lastTick=0;
 let allCandles={}, allPrices={};
+function saveOffset(){ timeOffsetSec=parseInt(document.getElementById('timeOffset').value)||0; document.getElementById('timeSync').innerText='Time Offset: '+timeOffsetSec+' sec - Apne Broker se milaya hua'; }
+function getNow(){ return new Date(Date.now()+serverDiff*1000+timeOffsetSec*1000); }
+async function syncTime(){
+  try{
+    let t1=Date.now();
+    let res=await fetch('https://worldtimeapi.org/api/timezone/Asia/Karachi');
+    let data=await res.json();
+    let t2=Date.now();
+    let serverTime=new Date(data.utc_datetime).getTime() + (t2-t1)/2;
+    serverDiff=Math.round((serverTime-Date.now())/1000);
+    document.getElementById('timeSync').innerText='Time Sync: Internet Time se mil gaya - Fark: '+serverDiff+' sec';
+  }catch(e){
+    try{
+      let res2=await fetch('https://open.er-api.com/v6/latest/USD');
+      let d=await res2.json();
+      let serverTime=new Date(d.time_last_update_utc).getTime();
+      serverDiff=Math.round((serverTime-Date.now())/1000);
+      document.getElementById('timeSync').innerText='Time Sync: Rate API Time se mil gaya - Fark: '+serverDiff+' sec';
+    }catch(e2){ document.getElementById('timeSync').innerText='Time Sync: Internet slow hai - Mobile Time chal raha hai'; }
+  }
+}
 function getCandles(){let m=document.getElementById('mkt').value; if(!allCandles[m]){allCandles[m]=[]; let p=getBase(m); allPrices[m]=p; for(let i=0;i<40;i++){let o=p; let step=p*0.0004; let c=p+(Math.random()-0.5)*step*2; let h=Math.max(o,c)+Math.random()*step; let l=Math.min(o,c)-Math.random()*step; allCandles[m].push({o:o,h:h,l:l,c:c}); p=c;} allPrices[m]=p;} return allCandles[m];}
 function changeMarket(){analyze();}
 function beep(n){try{let ctx=new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){let o=ctx.createOscillator();let g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;let t=ctx.currentTime+i*0.4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.5,t+0.05);g.gain.exponentialRampToValueAtTime(0.01,t+0.3);o.start(t);o.stop(t+0.35);}if(navigator.vibrate)navigator.vibrate([300,200,300]);}catch(e){}}
@@ -39,7 +62,7 @@ async function fetchRealPrice(){
       realRates['USD/COP']=r['COP']; realRates['USD/NGN']=r['NGN']; realRates['USD/PKR']=r['PKR']; realRates['USD/ARS']=r['ARS'];
       let m=document.getElementById('mkt').value; let clean=m.replace('-OTC','');
       if(realRates[clean]){ allPrices[m]=realRates[clean]; }
-      document.getElementById('liveTag').innerText='● LIVE PRICE - Updated: '+new Date().toLocaleTimeString()+' | Total Market: '+mkts.length;
+      document.getElementById('liveTag').innerText='● LIVE PRICE - Updated: '+getNow().toLocaleTimeString()+' | Total Market: '+mkts.length;
       analyze();
     }
   }catch(e){ document.getElementById('liveTag').innerText='● Internet slow - Purani price chal rahi hai'; }
@@ -72,16 +95,12 @@ let hammerConfirm = isHammer && last.c > prev2.h;
 let shootingConfirm = isShooting && last.c < prev2.l;
 let bullConfirm = isBullEngulf && last.c > prev.h;
 let bearConfirm = isBearEngulf && last.c < prev.l;
-
 let isTrend = adx > 20;
 let isSideway = adx <= 20;
 document.getElementById('mode').innerText = isTrend ? 'MODE: 🔥 TREND MODE (ADX '+adx.toFixed(1)+' > 20)' : 'MODE: ↔️ SIDEWAY MODE (ADX '+adx.toFixed(1)+' < 20)';
 document.getElementById('mode').style.color = isTrend ? '#ff8800' : '#00ccff';
-
 let dir='WAIT'; let why=''; let score=0; let showRules=[]; let names=[];
-
 if(isTrend){
-  // TREND MODE - 6 LAZMI RULE
   let upRules=[adx>20, nearSupport, r>30&&r<70, ma9>ma21&&last.c>ma9, hammerConfirm||bullConfirm, macd>0];
   let downRules=[adx>20, nearRes, r>30&&r<70, ma9<ma21&&last.c<ma9, shootingConfirm||bearConfirm, macd<0];
   let upScore=upRules.filter(x=>x).length; let downScore=downRules.filter(x=>x).length;
@@ -90,8 +109,6 @@ if(isTrend){
   else if(downScore==6){ dir='DOWN'; score=6; showRules=downRules; why='🔥 TREND MODE - 6/6 PURA - ADX '+adx.toFixed(1)+' > 20 + Resistance + RSI '+r.toFixed(1)+' + EMA9<EMA21 + Shooting Confirm + MACD = DOWN LAGAO'; }
   else { dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?upRules:downRules; why='TREND MODE WAIT - Sirf '+score+'/6 Pura | ADX: '+adx.toFixed(1)+' RSI: '+r.toFixed(1); }
 } else {
-  // SIDEWAY MODE - 4 LAZMI RULE
-  // UP: Support + RSI Oversold + Candle Confirm + Price Support ke paas
   let sideUpRules=[adx<=20, nearSupport, r<45, hammerConfirm||bullConfirm||(last.c>prev.c&&last.c>prev.o)];
   let sideDownRules=[adx<=20, nearRes, r>55, shootingConfirm||bearConfirm||(last.c<prev.c&&last.c<prev.o)];
   let upScore=sideUpRules.filter(x=>x).length; let downScore=sideDownRules.filter(x=>x).length;
@@ -110,6 +127,7 @@ let key=dir+Math.floor(Date.now()/5000)+isTrend; if(dir!='WAIT'&&lastSignal!=key
 }
 setInterval(loadPrice,3000);
 setInterval(fetchRealPrice,30000);
-setInterval(()=>{let now=new Date();let tf=parseInt(document.getElementById('tf').value);let left=tf-(now.getSeconds()%tf);if(tf>=60){left=tf-((now.getMinutes()*60+now.getSeconds())%tf);}document.getElementById('tm').innerText='Trade Time '+fmt(left);},1000);
-fetchRealPrice(); analyze(); loadPrice();
+setInterval(syncTime,60000);
+setInterval(()=>{let now=getNow();let tf=parseInt(document.getElementById('tf').value);let left=tf-(now.getSeconds()%tf);if(tf>=60){left=tf-((now.getMinutes()*60+now.getSeconds())%tf);}document.getElementById('tm').innerText='Trade Time '+fmt(left);},500);
+syncTime(); fetchRealPrice(); analyze(); loadPrice();
 </script></body></html>
