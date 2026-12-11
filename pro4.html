@@ -1,5 +1,5 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO BOT - FINAL - 80 MARKET - ADX 20+</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}#score{font-size:18px;font-weight:900;color:#00ff88}#liveTag{font-size:12px;color:#00ff88}</style></head><body>
-<div class="top"><div id="sig">BOT READY HAI</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">80 MARKET - ADX 20+ AUR 6 RULE LAZMI</div><div id="why">Bot khud check kar raha hai...</div><div id="pr">Price: -- Live</div><div id="liveTag">● LIVE PRICE - Internet se</div><div id="score">Score: 0 / 6</div></div>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO BOT - TREND + SIDEWAY - 80 MARKET</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}#score{font-size:18px;font-weight:900;color:#00ff88}#liveTag{font-size:12px;color:#00ff88}#mode{font-size:16px;font-weight:900;color:#00ccff}</style></head><body>
+<div class="top"><div id="mode">MODE: CHECK KAR RAHA HAI...</div><div id="sig">BOT READY HAI</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">80 MARKET - TREND + SIDEWAY DONO MODE</div><div id="why">Bot khud check kar raha hai...</div><div id="pr">Price: -- Live</div><div id="liveTag">● LIVE PRICE - Internet se</div><div id="score">Score: 0 / 6</div></div>
 <div class="card"><select id="mkt" onchange="changeMarket()"></select>
 <select id="tf"><option value="5">5 Second Trade</option><option value="10">10 Second Trade</option><option value="15">15 Second Trade</option><option value="30">30 Second Trade</option><option value="60" selected>1 Minute Trade</option><option value="300">5 Minute Trade</option></select>
 <button onclick="toggleVoice()" id="voiceBtn">🔊 AWAZ ON KARO</button></div>
@@ -61,8 +61,8 @@ let ma9=ema(closes,9), ma21=ema(closes,21);
 let r=rsiCalc(candles); let atr=atrCalc(candles); let adx=adxCalc(candles); let macd=macdCalc(candles);
 let last=candles[candles.length-1], prev=candles[candles.length-2], prev2=candles[candles.length-3];
 let last20=closes.slice(-20); let sup=Math.min(...last20), res=Math.max(...last20);
-let nearSupport = last.c <= sup + atr*1.2 || Math.abs(last.c - sup) < atr*2;
-let nearRes = last.c >= res - atr*1.2 || Math.abs(last.c - res) < atr*2;
+let nearSupport = last.c <= sup + atr*1.5 || Math.abs(last.c - sup) < atr*2;
+let nearRes = last.c >= res - atr*1.5 || Math.abs(last.c - res) < atr*2;
 let body2=Math.abs(prev2.c-prev2.o), lowerTail2=Math.min(prev2.o,prev2.c)-prev2.l, upperTail2=prev2.h-Math.max(prev2.o,prev2.c);
 let isHammer = lowerTail2 > body2*0.8 && upperTail2 < body2*0.6;
 let isShooting = upperTail2 > body2*0.8 && lowerTail2 < body2*0.6;
@@ -72,40 +72,41 @@ let hammerConfirm = isHammer && last.c > prev2.h;
 let shootingConfirm = isShooting && last.c < prev2.l;
 let bullConfirm = isBullEngulf && last.c > prev.h;
 let bearConfirm = isBearEngulf && last.c < prev.l;
-let up1_adx = adx > 20;
-let up2_sup = nearSupport;
-let up3_rsi = r > 30 && r < 70;
-let up4_ema = ma9 > ma21 && last.c > ma9;
-let up5_candle = hammerConfirm || bullConfirm;
-let up6_macd = macd > 0;
-let upRules=[up1_adx,up2_sup,up3_rsi,up4_ema,up5_candle,up6_macd];
-let upScore=upRules.filter(x=>x).length;
-let down1_adx = adx > 20;
-let down2_res = nearRes;
-let down3_rsi = r > 30 && r < 70;
-let down4_ema = ma9 < ma21 && last.c < ma9;
-let down5_candle = shootingConfirm || bearConfirm;
-let down6_macd = macd < 0;
-let downRules=[down1_adx,down2_res,down3_rsi,down4_ema,down5_candle,down6_macd];
-let downScore=downRules.filter(x=>x).length;
-let dir='WAIT'; let why=''; let score=0; let showRules=upRules;
-if(upScore==6){ dir='UP'; score=6; showRules=upRules; why='6/6 LAZMI RULE PURA - ADX '+adx.toFixed(1)+' > 20 + Support + RSI '+r.toFixed(1)+' + EMA9>EMA21 + Hammer Confirm + MACD = UP LAGAO'; }
-else if(downScore==6){ dir='DOWN'; score=6; showRules=downRules; why='6/6 LAZMI RULE PURA - ADX '+adx.toFixed(1)+' > 20 + Resistance + RSI '+r.toFixed(1)+' + EMA9<EMA21 + Shooting Confirm + MACD = DOWN LAGAO'; }
-else {
-  dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?upRules:downRules;
-  let missing='';
-  if(adx<=20) missing+=' ADX '+adx.toFixed(1)+' kam hai (20+ chahiye) | ';
-  if(score<6) missing+=' Sirf '+score+'/6 Rule Pura hain | ';
-  why='WAIT - '+missing+' RSI: '+r.toFixed(1)+' ADX: '+adx.toFixed(1)+' EMA9: '+ma9.toFixed(4)+' EMA21: '+ma21.toFixed(4);
+
+let isTrend = adx > 20;
+let isSideway = adx <= 20;
+document.getElementById('mode').innerText = isTrend ? 'MODE: 🔥 TREND MODE (ADX '+adx.toFixed(1)+' > 20)' : 'MODE: ↔️ SIDEWAY MODE (ADX '+adx.toFixed(1)+' < 20)';
+document.getElementById('mode').style.color = isTrend ? '#ff8800' : '#00ccff';
+
+let dir='WAIT'; let why=''; let score=0; let showRules=[]; let names=[];
+
+if(isTrend){
+  // TREND MODE - 6 LAZMI RULE
+  let upRules=[adx>20, nearSupport, r>30&&r<70, ma9>ma21&&last.c>ma9, hammerConfirm||bullConfirm, macd>0];
+  let downRules=[adx>20, nearRes, r>30&&r<70, ma9<ma21&&last.c<ma9, shootingConfirm||bearConfirm, macd<0];
+  let upScore=upRules.filter(x=>x).length; let downScore=downRules.filter(x=>x).length;
+  names=['1. ADX > 20','2. Support / Resistance','3. RSI 30-70','4. EMA 9 / EMA 21','5. Candle Confirm','6. MACD'];
+  if(upScore==6){ dir='UP'; score=6; showRules=upRules; why='🔥 TREND MODE - 6/6 PURA - ADX '+adx.toFixed(1)+' > 20 + Support + RSI '+r.toFixed(1)+' + EMA9>EMA21 + Hammer Confirm + MACD = UP LAGAO'; }
+  else if(downScore==6){ dir='DOWN'; score=6; showRules=downRules; why='🔥 TREND MODE - 6/6 PURA - ADX '+adx.toFixed(1)+' > 20 + Resistance + RSI '+r.toFixed(1)+' + EMA9<EMA21 + Shooting Confirm + MACD = DOWN LAGAO'; }
+  else { dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?upRules:downRules; why='TREND MODE WAIT - Sirf '+score+'/6 Pura | ADX: '+adx.toFixed(1)+' RSI: '+r.toFixed(1); }
+} else {
+  // SIDEWAY MODE - 4 LAZMI RULE
+  // UP: Support + RSI Oversold + Candle Confirm + Price Support ke paas
+  let sideUpRules=[adx<=20, nearSupport, r<45, hammerConfirm||bullConfirm||(last.c>prev.c&&last.c>prev.o)];
+  let sideDownRules=[adx<=20, nearRes, r>55, shootingConfirm||bearConfirm||(last.c<prev.c&&last.c<prev.o)];
+  let upScore=sideUpRules.filter(x=>x).length; let downScore=sideDownRules.filter(x=>x).length;
+  names=['1. ADX < 20 (Sideway)','2. Support / Resistance','3. RSI (UP <45 / DOWN >55)','4. Candle Confirm (Hammer/Shooting)'];
+  if(upScore==4){ dir='UP'; score=4; showRules=sideUpRules; why='↔️ SIDEWAY MODE - 4/4 PURA - ADX '+adx.toFixed(1)+' < 20 + Support par hai + RSI '+r.toFixed(1)+' + Hammer Confirm = UP LAGAO (Support se Bounce)'; }
+  else if(downScore==4){ dir='DOWN'; score=4; showRules=sideDownRules; why='↔️ SIDEWAY MODE - 4/4 PURA - ADX '+adx.toFixed(1)+' < 20 + Resistance par hai + RSI '+r.toFixed(1)+' + Shooting Confirm = DOWN LAGAO (Resistance se Bounce)'; }
+  else { dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?sideUpRules:sideDownRules; why='SIDEWAY MODE WAIT - Sirf '+score+'/4 Pura | Price beech mein hai, Support ya Resistance ka wait karo | ADX: '+adx.toFixed(1)+' RSI: '+r.toFixed(1); }
 }
-document.getElementById('sig').innerText=dir=='WAIT'?'WAIT KARO ('+score+'/6)':dir+' LAGAO (6/6)';
+document.getElementById('sig').innerText=dir=='WAIT'? (isTrend?'WAIT KARO ('+score+'/6)':'WAIT KARO ('+score+'/4) - SIDEWAY') : dir+' LAGAO ('+score+'/'+(isTrend?6:4)+')';
 document.getElementById('sig').style.color=dir=='WAIT'?'#ff4444':'#00ff88';
 document.getElementById('why').innerText=why;
-document.getElementById('score').innerText='Score: '+score+' / 6 - 6/6 Lazmi hain';
-document.getElementById('score').style.color=score==6?'#00ff88':'#ffcc00';
-let names=['1. ADX > 20 (LOCK)','2. Support / Resistance','3. RSI 30-70','4. EMA 9 / EMA 21','5. Candle Confirm (Hammer/Shooting + High/Low Toda)','6. MACD'];
+document.getElementById('score').innerText= isTrend ? 'Score: '+score+' / 6 - TREND MODE' : 'Score: '+score+' / 4 - SIDEWAY MODE';
+document.getElementById('score').style.color=(isTrend&&score==6)||(!isTrend&&score==4)?'#00ff88':'#ffcc00';
 document.getElementById('rules').innerHTML=names.map((n,i)=>`<div class="row">${n} <b class="${showRules[i]?'ok':'no'}">${showRules[i]?'PURA':'NAHI'}</b></div>`).join('');
-let key=dir+Math.floor(Date.now()/5000); if(dir!='WAIT'&&lastSignal!=key){lastSignal=key; speak(dir=='UP'?'Up lagao, ADX bees se ooper hai aur chhe rule pura ho gaye':'Down lagao, ADX bees se ooper hai aur chhe rule pura ho gaye');}
+let key=dir+Math.floor(Date.now()/5000)+isTrend; if(dir!='WAIT'&&lastSignal!=key){lastSignal=key; if(isTrend) speak(dir=='UP'?'Trend mode, Up lagao':'Trend mode, Down lagao'); else speak(dir=='UP'?'Sideway mode, Support se Up lagao':'Sideway mode, Resistance se Down lagao');}
 }
 setInterval(loadPrice,3000);
 setInterval(fetchRealPrice,30000);
