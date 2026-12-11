@@ -1,148 +1,249 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO BOT - ADX 32 + RSI 70/30 - 80 MARKET</title><style>body{background:#0a0f1e;color:#fff;font-family:sans-serif;margin:0;padding:10px}.top{background:#111a33;border:2px solid #00ff88;border-radius:15px;padding:12px;text-align:center;position:sticky;top:0;z-index:99}#sig{font-size:30px;font-weight:900}#tm{font-size:26px;color:#ffcc00;font-weight:900}#why{font-size:14px;color:#ff8888;margin-top:5px}.card{background:#141d3a;border-radius:12px;padding:10px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}.ok{color:#00ff88}.no{color:#ff4444}button{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-size:18px;font-weight:900;margin-top:10px}select{width:100%;padding:10px;border-radius:10px;background:#000;color:#fff;margin-top:5px}input{width:100%;padding:12px;border-radius:10px;background:#000;color:#fff;margin-top:5px;border:2px solid #ffcc00;text-align:center;font-size:18px;font-weight:900}#score{font-size:18px;font-weight:900;color:#00ff88}#liveTag{font-size:12px;color:#00ff88}#mode{font-size:16px;font-weight:900;color:#00ccff}</style></head><body>
-<div class="top"><div id="mode">MODE: CHECK KAR RAHA HAI...</div><div id="sig">BOT READY HAI</div><div id="tm">Trade Time 01:00</div><div id="tradeLeft">80 MARKET - ADX 32 STRONG TREND + SIDEWAY + RSI - SYNC ON</div><div id="why">Bot khud check kar raha hai...</div><div id="pr">Price: -- Live</div><div id="liveTag">● LIVE PRICE - Internet se</div><div id="score">Score: 0 / 6</div><div id="rsiShow" style="font-size:15px;font-weight:900;color:#ffcc00;margin-top:5px">RSI: -- | ADX: --</div><div id="timeSync" style="font-size:13px;color:#00ff88;font-weight:900">✅ SYNC ON - Neeche farq likho, Time mil jayega</div></div>
-<div class="card"><select id="mkt" onchange="changeMarket()"></select>
-<select id="tf"><option value="5">5 Second Trade</option><option value="10">10 Second Trade</option><option value="15">15 Second Trade</option><option value="30">30 Second Trade</option><option value="60" selected>1 Minute Trade</option><option value="300">5 Minute Trade</option></select>
-<div style="margin-top:10px;background:#000;padding:10px;border-radius:10px;border:2px solid #ffcc00"><div style="font-size:14px;color:#ffcc00;font-weight:900">⏰ TIME KA FARQ YAHAN LIKHO</div><div style="font-size:12px;color:#fff;margin-top:3px">Agar Bot 20 sec PEECHE hai to +20 likho<br>Agar Bot 20 sec AAGE hai to -20 likho</div><input type="number" id="timeOffset" value="0" placeholder="Jaise +20 ya -20" onchange="saveOffset()"><div id="offsetShow" style="font-size:12px;color:#00ff88;margin-top:5px">Abhi Offset: 0 sec - Koi farq nahi</div></div>
-<button onclick="toggleVoice()" id="voiceBtn">🔊 AWAZ ON KARO</button></div>
-<div class="card" id="rules"></div>
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quotex Trading Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:#101722;color:white;font-family:Arial,sans-serif}
+.app{max-width:750px;margin:auto}
+.panel{background:#192536;border:1px solid #304258;border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 12px}
+label{display:block;color:#a9b8ca;font-size:13px;margin:9px 0 5px}
+select,textarea,button{width:100%;padding:11px;border-radius:8px;border:1px solid #40536b;background:#0f1926;color:white;font-size:15px}
+button{background:#245b91;font-weight:bold;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.offset{display:flex;gap:8px;align-items:center}
+.offset button{width:55px}
+.offset span{flex:1;text-align:center}
+textarea{height:170px;font-family:monospace;font-size:12px}
+.signal{text-align:center;padding:18px;background:#0d1722;border-radius:10px;margin:12px 0}
+.signal strong{font-size:34px;display:block}
+.up{color:#19c784}.down{color:#ff5c68}.wait{color:#f5c451}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#101b29;padding:10px;border-radius:8px;text-align:center}
+.stat b{display:block;font-size:17px}.stat small{color:#a9b8ca}
+.note{font-size:12px;line-height:1.6;color:#b8c5d5}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="panel">
+<h2>Quotex Trading Assistant</h2>
+<p class="note">UP / DOWN / WAIT — یہ تجزیاتی معاون ہے، خودکار ٹریڈنگ بوٹ نہیں۔</p>
+</div>
+
+<div class="panel">
+<h2>مارکیٹ اور ٹائم فریم</h2>
+<div class="grid">
+<div>
+<label>80 مارکیٹس منتخب کریں</label>
+<select id="market"></select>
+</div>
+<div>
+<label>Trade Duration</label>
+<select id="duration">
+<option>5 Seconds</option>
+<option>10 Seconds</option>
+<option>15 Seconds</option>
+<option>30 Seconds</option>
+<option>1 Minute</option>
+</select>
+</div>
+<div>
+<label>Chart Candle Timeframe</label>
+<select id="timeframe">
+<option value="1">1 Minute</option>
+<option value="5">5 Seconds</option>
+<option value="10">10 Seconds</option>
+<option value="15">15 Seconds</option>
+<option value="30">30 Seconds</option>
+</select>
+</div>
+<div>
+<label>Quotex وقت کے مقابلے میں فرق</label>
+<div class="offset">
+<button id="minus">−</button>
+<span id="offset">0 سیکنڈ</span>
+<button id="plus">+</button>
+</div>
+</div>
+</div>
+<p class="note">+ اور − صرف اسسٹنٹ کی گھڑی کا فرق بدلتے ہیں۔ یہ Quotex سرور سے خودکار وقت کی ہم آہنگی نہیں کرتے۔</p>
+</div>
+
+<div class="panel">
+<h2>اصل کینڈلز کا ڈیٹا</h2>
+<p class="note">Quotex چارٹ کی کم از کم 30 مکمل کینڈلز درج کریں۔ ہر لائن میں یہ ترتیب رکھیں: Open,High,Low,Close۔ پرانی کینڈل پہلے، نئی کینڈل آخر میں۔</p>
+<textarea id="candles" placeholder="1.08210,1.08250,1.08190,1.08230&#10;1.08230,1.08260,1.08200,1.08210"></textarea>
+<br><br>
+<button id="analyze">ANALYZE MARKET</button>
+</div>
+
+<div class="panel">
+<h2>Trading Signal</h2>
+<div class="signal">
+<strong id="signal" class="wait">WAIT</strong>
+<span id="reason">اصل کینڈلز درج کرکے Analyze دبائیں۔</span>
+</div>
+<div class="stats">
+<div class="stat"><b id="type">—</b><small>Market Type</small></div>
+<div class="stat"><b id="adx">—</b><small>ADX</small></div>
+<div class="stat"><b id="rsi">—</b><small>RSI 14</small></div>
+<div class="stat"><b id="ema">—</b><small>EMA 9 / 21</small></div>
+<div class="stat"><b id="macd">—</b><small>MACD</small></div>
+<div class="stat"><b id="count">0</b><small>Candles</small></div>
+</div>
+<p id="details" class="note"></p>
+</div>
+
+<div class="panel">
+<h2>Trading Rules</h2>
+<ul class="note">
+<li>Trend market: ADX 25 سے اوپر، EMA 9/21/50، RSI اور candle confirmation چیک کریں۔</li>
+<li>Sideways market: ADX 20 سے کم ہونے پر صرف واضح Support یا Resistance کے کنارے rejection دیکھیں۔</li>
+<li>Choppy market: بار بار سرخ اور سبز کینڈلز بدلیں تو WAIT۔</li>
+<li>Uptrend کے بعد پہلی سرخ کینڈل پر فوراً UP نہیں۔</li>
+<li>Downtrend کے بعد پہلی سبز کینڈل پر فوراً DOWN نہیں۔</li>
+<li>اشارے آپس میں متفق نہ ہوں تو WAIT۔</li>
+</ul>
+<p class="note">کوئی حکمت عملی نقصان سے پاک نہیں۔ پہلے Demo پر ٹیسٹ کریں۔ یہ کوڈ Quotex سے خود لائیو ڈیٹا نہیں لیتا اور نہ آرڈر لگاتا ہے۔</p>
+</div>
+</div>
+
 <script>
-let mkts=["EUR/USD","GBP/USD","USD/JPY","AUD/USD","USD/CHF","EUR/GBP","EUR/JPY","GBP/JPY","AUD/JPY","USD/CAD","NZD/USD","EUR/AUD","EUR/CAD","GBP/CAD","AUD/CAD","AUD/NZD","CAD/JPY","CHF/JPY","EUR/NZD","GBP/AUD","USD/INR","EUR/CHF","NZD/JPY","GBP/NZD","NZD/CHF","CAD/CHF","USD/EGP","USD/ARS","USD/MXN","USD/BDT","USD/PHP","AUD/CHF","GBP/CHF","USD/DZD","USD/BRL","NZD/CAD","USD/IDR","USD/COP","USD/NGN","USD/PKR","EUR/USD-OTC","GBP/USD-OTC","USD/JPY-OTC","AUD/USD-OTC","EUR/GBP-OTC","USD/CHF-OTC","EUR/JPY-OTC","GBP/JPY-OTC","AUD/JPY-OTC","USD/CAD-OTC","NZD/USD-OTC","EUR/AUD-OTC","EUR/CAD-OTC","GBP/CAD-OTC","AUD/CAD-OTC","USD/INR-OTC","EUR/CHF-OTC","NZD/JPY-OTC","GBP/NZD-OTC","EUR/NZD-OTC","AUD/NZD-OTC","CAD/JPY-OTC","CHF/JPY-OTC","USD/BRL-OTC","EUR/BRL-OTC","USD/DZD-OTC","NZD/CAD-OTC","USD/IDR-OTC","USD/COP-OTC","USD/NGN-OTC","USD/PKR-OTC","NZD/CHF-OTC","CAD/CHF-OTC","USD/EGP-OTC","USD/ARS-OTC","USD/MXN-OTC","USD/BDT-OTC","USD/PHP-OTC","AUD/CHF-OTC","GBP/CHF-OTC"];
-let basePrices={"EUR/USD":1.0883,"GBP/USD":1.27,"USD/JPY":149.5,"AUD/USD":0.65,"USD/CHF":0.88,"EUR/GBP":0.85,"EUR/JPY":162.5,"GBP/JPY":190.2,"AUD/JPY":97.5,"USD/CAD":1.35,"NZD/USD":0.61,"EUR/AUD":1.67,"EUR/CAD":1.47,"GBP/CAD":1.71,"AUD/CAD":0.88,"AUD/NZD":1.06,"CAD/JPY":110.5,"CHF/JPY":169.5,"EUR/NZD":1.78,"GBP/AUD":1.95,"USD/INR":83.2,"EUR/CHF":0.95,"NZD/JPY":91.5,"GBP/NZD":2.08,"NZD/CHF":0.53,"CAD/CHF":0.65,"USD/EGP":48.5,"USD/ARS":880,"USD/MXN":17.2,"USD/BDT":110.5,"USD/PHP":56.2,"AUD/CHF":0.57,"GBP/CHF":1.11,"USD/DZD":134,"USD/BRL":5.05,"NZD/CAD":0.82,"USD/IDR":15600,"USD/COP":3900,"USD/NGN":1500,"USD/PKR":278};
-let realRates={};
-function getBase(m){let clean=m.replace('-OTC',''); if(realRates[clean]) return realRates[clean]; return basePrices[clean]||1.08;}
-let sel=document.getElementById('mkt'); mkts.forEach(m=>{let o=document.createElement('option');o.text=m;sel.add(o)});
-let voiceOn=false, lastSignal='', lastTick=0;
-let allCandles={}, allPrices={};
-let timeOffsetSec=0;
-let pageStartTime = Date.now();
-function saveOffset(){
-  timeOffsetSec=parseInt(document.getElementById('timeOffset').value)||0;
-  document.getElementById('offsetShow').innerText='Abhi Offset: '+timeOffsetSec+' sec - Time mil gaya';
-  document.getElementById('timeSync').innerText='✅ SYNC ON - Offset: '+timeOffsetSec+' sec - Bot aur Quotex ka Time ek hai';
+const live=[
+"EUR/USD","GBP/USD","USD/JPY","AUD/USD","USD/CHF","EUR/GBP","EUR/JPY","GBP/JPY","AUD/JPY","USD/CAD",
+"NZD/USD","EUR/AUD","EUR/CAD","GBP/CAD","AUD/CAD","AUD/NZD","CAD/JPY","CHF/JPY","EUR/NZD","GBP/AUD",
+"USD/INR","EUR/CHF","NZD/JPY","GBP/NZD","NZD/CHF","CAD/CHF","USD/EGP","USD/ARS","USD/MXN","USD/BDT",
+"USD/PHP","AUD/CHF","GBP/CHF","USD/DZD","USD/BRL","NZD/CAD","USD/IDR","USD/COP","USD/NGN","USD/PKR"
+];
+
+const otc=[
+"EUR/USD-OTC","GBP/USD-OTC","USD/JPY-OTC","AUD/USD-OTC","EUR/GBP-OTC","USD/CHF-OTC","EUR/JPY-OTC","GBP/JPY-OTC","AUD/JPY-OTC","USD/CAD-OTC",
+"NZD/USD-OTC","EUR/AUD-OTC","EUR/CAD-OTC","GBP/CAD-OTC","AUD/CAD-OTC","USD/INR-OTC","EUR/CHF-OTC","NZD/JPY-OTC","GBP/NZD-OTC","EUR/NZD-OTC",
+"AUD/NZD-OTC","CAD/JPY-OTC","CHF/JPY-OTC","USD/BRL-OTC","EUR/BRL-OTC","USD/DZD-OTC","NZD/CAD-OTC","USD/IDR-OTC","USD/COP-OTC","USD/NGN-OTC",
+"USD/PKR-OTC","NZD/CHF-OTC","CAD/CHF-OTC","USD/EGP-OTC","USD/ARS-OTC","USD/MXN-OTC","USD/BDT-OTC","USD/PHP-OTC","AUD/CHF-OTC","GBP/CHF-OTC"
+];
+
+const market=document.getElementById("market");
+const group1=document.createElement("optgroup");
+group1.label="LIVE MARKETS - 40";
+live.forEach(x=>group1.add(new Option(x,x)));
+const group2=document.createElement("optgroup");
+group2.label="OTC MARKETS - 40";
+otc.forEach(x=>group2.add(new Option(x,x)));
+market.add(group1,group2);
+
+let offset=0;
+function showOffset(){document.getElementById("offset").textContent=offset+" سیکنڈ";}
+document.getElementById("plus").onclick=()=>{offset=Math.min(300,offset+1);showOffset()};
+document.getElementById("minus").onclick=()=>{offset=Math.max(-300,offset-1);showOffset()};
+
+function EMA(a,n){
+ let k=2/(n+1),v=a.slice(0,n).reduce((x,y)=>x+y,0)/n;
+ for(let i=n;i<a.length;i++)v=a[i]*k+v*(1-k);
+ return v;
 }
-function getTradeLeft(){
-  let tf=parseInt(document.getElementById('tf').value)||60;
-  let elapsed = Math.floor((Date.now() - pageStartTime)/1000);
-  let left = tf - (elapsed % tf) + timeOffsetSec;
-  while(left>tf) left-=tf;
-  while(left<=0) left+=tf;
-  return left;
+function RSI(a,n=14){
+ let g=0,l=0;
+ for(let i=a.length-n;i<a.length;i++){
+  let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d;
+ }
+ if(l===0)return 100;
+ return 100-100/(1+(g/n)/(l/n));
 }
-function getCandles(){let m=document.getElementById('mkt').value; if(!allCandles[m]){allCandles[m]=[]; let p=getBase(m); allPrices[m]=p; for(let i=0;i<40;i++){let o=p; let step=p*0.0004; let c=p+(Math.random()-0.5)*step*2; let h=Math.max(o,c)+Math.random()*step; let l=Math.min(o,c)-Math.random()*step; allCandles[m].push({o:o,h:h,l:l,c:c}); p=c;} allPrices[m]=p;} return allCandles[m];}
-function changeMarket(){analyze();}
-function beep(n){try{let ctx=new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){let o=ctx.createOscillator();let g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;let t=ctx.currentTime+i*0.4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.5,t+0.05);g.gain.exponentialRampToValueAtTime(0.01,t+0.3);o.start(t);o.stop(t+0.35);}if(navigator.vibrate)navigator.vibrate([300,200,300]);}catch(e){}}
-function speak(t){if(!voiceOn)return; beep(2); try{let u=new SpeechSynthesisUtterance(t);u.lang='ur-PK';speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
-function toggleVoice(){voiceOn=!voiceOn;document.getElementById('voiceBtn').innerText=voiceOn?'🔊 AWAZ ON HAI':'🔊 AWAZ ON KARO';document.getElementById('voiceBtn').style.background=voiceOn?'#00ff88':'#ff4444';beep(1);}
-function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
-function ema(a,p){let k=2/(p+1); let e=a[0]; for(let i=1;i<a.length;i++) e=a[i]*k+e*(1-k); return e;}
-function rsiCalc(a){if(a.length<3)return 50;let g=0,l=0;let n=Math.min(14,a.length-1);for(let i=a.length-n;i<a.length;i++){let d=a[i].c-a[i-1].c;if(d>0)g+=d;else l-=d;}if(g==0&&l==0) return 50;return 100-(100/(1+g/(l||1)));}
-function atrCalc(a){if(a.length<2)return 0.0002;let s=0;let n=Math.min(14,a.length-1);for(let i=a.length-n;i<a.length;i++){s+=Math.max(a[i].h-a[i].l, Math.abs(a[i].h-a[i-1].c), Math.abs(a[i].l-a[i-1].c));}return s/n||0.0002;}
-function adxCalc(a){if(a.length<4)return 0;let plus=0, minus=0, tr=0;let n=Math.min(14,a.length-1);for(let i=a.length-n;i<a.length;i++){let up=a[i].h-a[i-1].h, down=a[i-1].l-a[i].l; if(up>down&&up>0)plus+=up; if(down>up&&down>0)minus+=down; tr+=Math.max(a[i].h-a[i].l, Math.abs(a[i].h-a[i-1].c), Math.abs(a[i].l-a[i-1].c));}if(tr==0)return 0;let pdi=100*plus/tr, mdi=100*minus/tr; if((pdi+mdi)==0) return 0; return Math.abs(pdi-mdi)/(pdi+mdi)*100;}
-function macdCalc(a){if(a.length<5)return 0;let c=a.map(x=>x.c); return ema(c,12)-ema(c,26);}
-async function fetchRealPrice(){
-  try{
-    let res=await fetch('https://open.er-api.com/v6/latest/USD');
-    let data=await res.json();
-    if(data && data.rates){
-      let r=data.rates;
-      realRates['EUR/USD']=1/r['EUR']; realRates['GBP/USD']=1/r['GBP']; realRates['AUD/USD']=1/r['AUD']; realRates['NZD/USD']=1/r['NZD']; realRates['USD/JPY']=r['JPY']; realRates['USD/CHF']=r['CHF']; realRates['USD/CAD']=r['CAD']; realRates['USD/INR']=r['INR'];
-      realRates['EUR/GBP']=realRates['EUR/USD']/realRates['GBP/USD']; realRates['EUR/JPY']=realRates['EUR/USD']*realRates['USD/JPY']; realRates['GBP/JPY']=realRates['GBP/USD']*realRates['USD/JPY']; realRates['AUD/JPY']=realRates['AUD/USD']*realRates['USD/JPY'];
-      realRates['EUR/AUD']=realRates['EUR/USD']/realRates['AUD/USD']; realRates['EUR/CAD']=realRates['EUR/USD']*realRates['USD/CAD']; realRates['GBP/CAD']=realRates['GBP/USD']*realRates['USD/CAD']; realRates['AUD/CAD']=realRates['AUD/USD']*realRates['USD/CAD'];
-      realRates['AUD/NZD']=realRates['AUD/USD']/realRates['NZD/USD']; realRates['CAD/JPY']=realRates['USD/JPY']/realRates['USD/CAD']; realRates['CHF/JPY']=realRates['USD/JPY']/realRates['USD/CHF']; realRates['EUR/NZD']=realRates['EUR/USD']/realRates['NZD/USD'];
-      realRates['GBP/AUD']=realRates['GBP/USD']/realRates['AUD/USD']; realRates['EUR/CHF']=realRates['EUR/USD']*realRates['USD/CHF']; realRates['NZD/JPY']=realRates['NZD/USD']*realRates['USD/JPY']; realRates['GBP/NZD']=realRates['GBP/USD']/realRates['NZD/USD'];
-      realRates['NZD/CHF']=realRates['NZD/USD']*realRates['USD/CHF']; realRates['CAD/CHF']=realRates['USD/CHF']/realRates['USD/CAD']; realRates['USD/EGP']=r['EGP']; realRates['USD/MXN']=r['MXN']; realRates['USD/BDT']=r['BDT']; realRates['USD/PHP']=r['PHP'];
-      realRates['AUD/CHF']=realRates['AUD/USD']*realRates['USD/CHF']; realRates['GBP/CHF']=realRates['GBP/USD']*realRates['USD/CHF']; realRates['USD/DZD']=r['DZD']; realRates['USD/BRL']=r['BRL']; realRates['NZD/CAD']=realRates['NZD/USD']*realRates['USD/CAD']; realRates['USD/IDR']=r['IDR'];
-      realRates['USD/COP']=r['COP']; realRates['USD/NGN']=r['NGN']; realRates['USD/PKR']=r['PKR']; realRates['USD/ARS']=r['ARS'];
-      let m=document.getElementById('mkt').value; let clean=m.replace('-OTC','');
-      if(realRates[clean]){ allPrices[m]=realRates[clean]; }
-      document.getElementById('liveTag').innerText='● LIVE PRICE - Updated: '+new Date().toLocaleTimeString()+' | Total Market: '+mkts.length;
-      analyze();
-    }
-  }catch(e){ document.getElementById('liveTag').innerText='● Internet slow - Purani price chal rahi hai'; }
-}
-async function loadPrice(){
-let m=document.getElementById('mkt').value; let candles=getCandles(); let base=getBase(m); let cur=allPrices[m]||base;
-let step=base*0.0003; let p=cur+(Math.random()-0.48)*step*2; allPrices[m]=p; addTick(p);
-}
-function addTick(p){
-let now=Date.now(); if(now-lastTick<2500) return; lastTick=now;
-let candles=getCandles(); let o=candles[candles.length-1].c; let c=p; let h=Math.max(o,c)+Math.random()*0.0002*Math.max(1,p/100); let l=Math.min(o,c)-Math.random()*0.0002*Math.max(1,p/100);
-candles.push({o:o,h:h,l:l,c:c}); if(candles.length>80)candles.shift(); analyze();
-let isOTC=document.getElementById('mkt').value.includes('OTC');
-document.getElementById('pr').innerText='Price: '+p.toFixed(4)+' | '+(isOTC?'OTC':'LIVE REAL')+' | '+document.getElementById('mkt').value+' HEALTHY';
+function ADX(c,n=14){
+ let tr=0,p=0,m=0;
+ for(let i=c.length-n;i<c.length;i++){
+  let x=c[i],b=c[i-1];
+  if(!b)continue;
+  tr+=Math.max(x.h-x.l,Math.abs(x.h-b.c),Math.abs(x.l-b.c));
+  let up=x.h-b.h,down=b.l-x.l;
+  if(up>down&&up>0)p+=up;
+  if(down>up&&down>0)m+=down;
+ }
+ return tr&&p+m?100*Math.abs(p-m)/(p+m):0;
 }
 function analyze(){
-let candles=getCandles(); let closes=candles.map(c=>c.c);
-let ma9=ema(closes,9), ma21=ema(closes,21);
-let r=rsiCalc(candles); let atr=atrCalc(candles); let adx=adxCalc(candles); let macd=macdCalc(candles);
-let last=candles[candles.length-1], prev=candles[candles.length-2], prev2=candles[candles.length-3];
-let last20=closes.slice(-20); let sup=Math.min(...last20), res=Math.max(...last20);
-let nearSupport = last.c <= sup + atr*1.5 || Math.abs(last.c - sup) < atr*2;
-let nearRes = last.c >= res - atr*1.5 || Math.abs(last.c - res) < atr*2;
-let body2=Math.abs(prev2.c-prev2.o), lowerTail2=Math.min(prev2.o,prev2.c)-prev2.l, upperTail2=prev2.h-Math.max(prev2.o,prev2.c);
-let isHammer = lowerTail2 > body2*0.8 && upperTail2 < body2*0.6;
-let isShooting = upperTail2 > body2*0.8 && lowerTail2 < body2*0.6;
-let isBullEngulf = prev.c > prev.o && prev2.c < prev2.o && prev.c >= prev2.o;
-let isBearEngulf = prev.c < prev.o && prev2.c > prev2.o && prev.c <= prev2.o;
-let hammerConfirm = isHammer && last.c > prev2.h;
-let shootingConfirm = isShooting && last.c < prev2.l;
-let bullConfirm = isBullEngulf && last.c > prev.h;
-let bearConfirm = isBearEngulf && last.c < prev.l;
-// === AAP WALA NAYA RULE: ADX 32+ STRONG TREND ===
-let strongTrend = adx >= 32;
-let isTrend = adx > 20;
-let rsiAt70 = r >= 65 && r <= 72;
-let rsiAbove70 = r > 72;
-let rsiAt30 = r >= 28 && r <= 35;
-let rsiBelow30 = r < 28;
-document.getElementById('rsiShow').innerText = 'RSI: '+r.toFixed(1)+' | ADX: '+adx.toFixed(1)+' '+(strongTrend?'🔥 STRONG TREND 32+':'')+' '+(rsiAbove70?'⛔ RSI 70 se upar - RUK JAO':rsiBelow30?'⛔ RSI 30 se neeche - RUK JAO':rsiAt70?'✅ RSI 70 pe ruka - UP lagao':rsiAt30?'✅ RSI 30 pe ruka - DOWN lagao':'');
-document.getElementById('rsiShow').style.color = rsiAbove70||rsiBelow30?'#ff4444':'#ffcc00';
-document.getElementById('mode').innerText = strongTrend ? 'MODE: 🔥🔥 STRONG TREND MODE (ADX '+adx.toFixed(1)+' > 32)' : isTrend ? 'MODE: 🔥 TREND MODE (ADX '+adx.toFixed(1)+' > 20)' : 'MODE: ↔️ SIDEWAY MODE (ADX '+adx.toFixed(1)+' < 20)';
-document.getElementById('mode').style.color = strongTrend ? '#ff0000' : isTrend ? '#ff8800' : '#00ccff';
-let dir='WAIT'; let why=''; let score=0; let showRules=[]; let names=[];
-if(strongTrend){
-  // STRONG TREND MODE - AAP WALA RULE
-  // ADX 32+ + RSI 70 pe ruka + Market upar = UP, RSI 72 se upar = RUK JAO
-  // ADX 32+ + RSI 30 pe ruka + Market neeche = DOWN, RSI 28 se neeche = RUK JAO
-  let upStrong = adx>=32 && rsiAt70 && ma9>ma21 && macd>0 && last.c>prev.c;
-  let downStrong = adx>=32 && rsiAt30 && ma9<ma21 && macd<0 && last.c<prev.c;
-  names=['1. ADX 32+ Strong Trend','2. RSI 70 pe ruka (UP) / 30 pe ruka (DOWN)','3. EMA 9 / EMA 21','4. MACD','5. Candle Upar / Neeche'];
-  if(upStrong){ dir='UP'; score=5; showRules=[true,true,true,true,true]; why='🔥🔥 STRONG TREND - ADX '+adx.toFixed(1)+' 32+ hai + RSI '+r.toFixed(1)+' 70 pe ruka hai + Market upar ja raha hai = UP LAGAO - Jab RSI 72 se upar jaye to RUK JANA'; }
-  else if(downStrong){ dir='DOWN'; score=5; showRules=[true,true,true,true,true]; why='🔥🔥 STRONG TREND - ADX '+adx.toFixed(1)+' 32+ hai + RSI '+r.toFixed(1)+' 30 pe ruka hai + Market neeche ja raha hai = DOWN LAGAO - Jab RSI 28 se neeche jaye to RUK JANA'; }
-  else if(rsiAbove70){ dir='WAIT'; score=2; showRules=[true,false,false,false,false]; why='⛔ STRONG TREND - RSI '+r.toFixed(1)+' 72 se UPAR chala gaya - Ab UP MAT LAGAO - RUK JAO - Market bahut upar chala gaya'; }
-  else if(rsiBelow30){ dir='WAIT'; score=2; showRules=[true,false,false,false,false]; why='⛔ STRONG TREND - RSI '+r.toFixed(1)+' 28 se NEECHE chala gaya - Ab DOWN MAT LAGAO - RUK JAO - Market bahut neeche aa gaya'; }
-  else { dir='WAIT'; score=2; showRules=[true,false,false,false,false]; why='STRONG TREND WAIT - ADX '+adx.toFixed(1)+' 32+ hai lekin RSI '+r.toFixed(1)+' abhi 70 ya 30 pe nahi ruka - 70 ya 30 pe rukne ka wait karo'; }
-} else if(isTrend){
-  let upRules=[adx>20, nearSupport, r>35&&r<70, ma9>ma21&&last.c>ma9, hammerConfirm||bullConfirm, macd>0];
-  let downRules=[adx>20, nearRes, r>30&&r<65, ma9<ma21&&last.c<ma9, shootingConfirm||bearConfirm, macd<0];
-  if(r>72) upRules=[false,false,false,false,false,false];
-  if(r<28) downRules=[false,false,false,false,false,false];
-  let upScore=upRules.filter(x=>x).length; let downScore=downRules.filter(x=>x).length;
-  names=['1. ADX > 20','2. Support / Resistance','3. RSI 35-70 (UP) / 30-65 (DOWN)','4. EMA 9 / EMA 21','5. Candle Confirm','6. MACD'];
-  if(upScore==6){ dir='UP'; score=6; showRules=upRules; why='🔥 TREND MODE - 6/6 PURA - RSI '+r.toFixed(1)+' SAFE hai + Support + EMA + MACD = UP LAGAO'; }
-  else if(downScore==6){ dir='DOWN'; score=6; showRules=downRules; why='🔥 TREND MODE - 6/6 PURA - RSI '+r.toFixed(1)+' SAFE hai + Resistance + EMA + MACD = DOWN LAGAO'; }
-  else { dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?upRules:downRules; why='TREND MODE WAIT - Sirf '+score+'/6 Pura | RSI: '+r.toFixed(1)+' ADX: '+adx.toFixed(1); }
-} else {
-  let sideUpRules=[adx<=20, nearSupport, r<45&&r>25, hammerConfirm||bullConfirm||(last.c>prev.c&&last.c>prev.o)];
-  let sideDownRules=[adx<=20, nearRes, r>55&&r<75, shootingConfirm||bearConfirm||(last.c<prev.c&&last.c<prev.o)];
-  if(r<28) sideDownRules=[false,false,false,false];
-  if(r>72) sideUpRules=[false,false,false,false];
-  let upScore=sideUpRules.filter(x=>x).length; let downScore=sideDownRules.filter(x=>x).length;
-  names=['1. ADX < 20 (Sideway)','2. Support / Resistance','3. RSI + 30/70 Safety','4. Candle Confirm (Hammer/Shooting)'];
-  if(upScore==4){ dir='UP'; score=4; showRules=sideUpRules; why='↔️ SIDEWAY MODE - 4/4 PURA - RSI '+r.toFixed(1)+' + Support par Close + Hammer = UP LAGAO (Support se Bounce)'; }
-  else if(downScore==4){ dir='DOWN'; score=4; showRules=sideDownRules; why='↔️ SIDEWAY MODE - 4/4 PURA - RSI '+r.toFixed(1)+' + Resistance par Close + Shooting = DOWN LAGAO (Resistance se Bounce)'; }
-  else { dir='WAIT'; score=Math.max(upScore,downScore); showRules= upScore>=downScore?sideUpRules:sideDownRules; why='SIDEWAY MODE WAIT - Sirf '+score+'/4 Pura | RSI: '+r.toFixed(1)+' - Support ya Resistance ka wait karo'; }
+ const lines=document.getElementById("candles").value.trim().split(/\n/).filter(x=>x.trim());
+ let c=[];
+ for(const line of lines){
+  const a=line.trim().split(/[,\s;]+/).map(Number);
+  if(a.length!==4||a.some(x=>!Number.isFinite(x))){
+   alert("ہر لائن میں Open,High,Low,Close کے چار نمبر درج کریں۔");return;
+  }
+  const [o,h,l,cl]=a;
+  if(h<Math.max(o,cl)||l>Math.min(o,cl)||h<l){
+   alert("کسی کینڈل کی High یا Low غلط ہے۔");return;
+  }
+  c.push({o,h,l,c:cl});
+ }
+ if(c.length<30){
+  document.getElementById("signal").textContent="WAIT";
+  document.getElementById("reason").textContent="کم از کم 30 مکمل کینڈلز درج کریں۔";
+  return;
+ }
+ const close=c.map(x=>x.c);
+ const e9=EMA(close,9),e21=EMA(close,21),e50=EMA(close,Math.min(50,close.length-1));
+ const r=RSI(close),a=ADX(c);
+ const recent=c.slice(-8);
+ const colors=recent.map(x=>x.c>x.o?"G":x.c<x.o?"R":"D");
+ let flips=0;
+ for(let i=1;i<colors.length;i++)if(colors[i]!==colors[i-1]&&colors[i]!=="D"&&colors[i-1]!=="D")flips++;
+ const body=recent.reduce((s,x)=>s+Math.abs(x.c-x.o),0)/8;
+ const range=recent.reduce((s,x)=>s+x.h-x.l,0)/8;
+ const last=c[c.length-1],prev=c[c.length-2];
+ const bull=last.c>last.o&&last.c>prev.h;
+ const bear=last.c<last.o&&last.c<prev.l;
+ const hi=Math.max(...c.slice(-20).map(x=>x.h));
+ const lo=Math.min(...c.slice(-20).map(x=>x.l));
+ let type="MIXED",signal="WAIT",reason="مارکیٹ واضح نہیں؛ انتظار کریں۔";
+ if(flips>=5||range===0||body/range<0.22){
+  type="CHOPPY";reason="کینڈلز غیر واضح اور بار بار رخ بدل رہی ہیں۔";
+ }else if(a>=25){
+  type="TREND";
+  if(e9>e21&&e21>e50&&r>50&&bull&&hi-last.c>(hi-lo)*0.15&&colors.slice(-2).join("")!=="GR"){
+   signal="UP";reason="EMA، RSI، ٹرینڈ اور بند bullish candle موافق ہیں۔";
+  }else if(e9<e21&&e21<e50&&r<50&&bear&&last.c-lo>(hi-lo)*0.15&&colors.slice(-2).join("")!=="RG"){
+   signal="DOWN";reason="EMA، RSI، ٹرینڈ اور بند bearish candle موافق ہیں۔";
+  }else reason="ٹرینڈ ہے مگر تمام تصدیقات ایک سمت میں نہیں۔";
+ }else if(a<20){
+  type="SIDEWAYS";
+  const old=c.slice(-20,-1);
+  const support=Math.min(...old.map(x=>x.l));
+  const resistance=Math.max(...old.map(x=>x.h));
+  if(last.l<=support+(hi-lo)*0.05&&last.c>last.o&&bull&&r<55){
+   signal="UP";reason="Support کے قریب bullish rejection اور confirmation۔";
+  }else if(last.h>=resistance-(hi-lo)*0.05&&last.c<last.o&&bear&&r>45){
+   signal="DOWN";reason="Resistance کے قریب bearish rejection اور confirmation۔";
+  }else reason="Sideways مارکیٹ میں واضح کنارے کا سگنل نہیں۔";
+ }else{
+  type="MIXED";reason="ADX 20 سے 25 کے درمیان ہے؛ WAIT۔";
+ }
+ if(signal!=="WAIT"){
+  if(signal==="UP"&&colors.slice(-2).join("")==="RG"||
+     signal==="DOWN"&&colors.slice(-2).join("")==="GR"){
+   signal="WAIT";reason="مخالف رنگ کی نئی کینڈل کے بعد مزید confirmation درکار ہے۔";
+  }
+ }
+ const el=document.getElementById("signal");
+ el.textContent=signal;el.className=signal.toLowerCase();
+ document.getElementById("reason").textContent=reason;
+ document.getElementById("type").textContent=type;
+ document.getElementById("adx").textContent=a.toFixed(1);
+ document.getElementById("rsi").textContent=r.toFixed(1);
+ document.getElementById("ema").textContent=e9.toFixed(5)+" / "+e21.toFixed(5);
+ document.getElementById("macd").textContent=(EMA(close,12)-EMA(close,26)).toFixed(5);
+ document.getElementById("count").textContent=c.length;
+ document.getElementById("details").textContent=
+ "Market: "+market.value+" | Duration: "+document.getElementById("duration").value+
+ " | EMA50: "+e50.toFixed(5)+
+ " | MACD صرف دکھایا گیا ہے، سگنل کی مکمل تصدیق نہیں۔ ADX سادہ اندازہ ہے، مکمل Wilder ADX نہیں۔";
 }
-document.getElementById('sig').innerText=dir=='WAIT'? (strongTrend?'WAIT KARO - STRONG TREND':isTrend?'WAIT KARO ('+score+'/6)':'WAIT KARO ('+score+'/4) - SIDEWAY') : dir+' LAGAO ('+score+'/'+(strongTrend?5:isTrend?6:4)+')';
-document.getElementById('sig').style.color=dir=='WAIT'?'#ff4444':'#00ff88';
-document.getElementById('why').innerText=why;
-document.getElementById('score').innerText= strongTrend ? 'Score: '+score+' / 5 - STRONG TREND MODE (ADX 32+)' : isTrend ? 'Score: '+score+' / 6 - TREND MODE' : 'Score: '+score+' / 4 - SIDEWAY MODE';
-document.getElementById('score').style.color=(strongTrend&&score==5)||(isTrend&&score==6)||(!isTrend&&!strongTrend&&score==4)?'#00ff88':'#ffcc00';
-document.getElementById('rules').innerHTML=names.map((n,i)=>`<div class="row">${n} <b class="${showRules[i]?'ok':'no'}">${showRules[i]?'PURA':'NAHI'}</b></div>`).join('');
-let key=dir+Math.floor(Date.now()/5000)+isTrend+strongTrend; if(dir!='WAIT'&&lastSignal!=key){lastSignal=key; if(strongTrend) speak(dir=='UP'?'Strong trend, Adx battis se upar, Rsi sattar pe ruka, Up lagao':'Strong trend, Adx battis se upar, Rsi tees pe ruka, Down lagao'); else if(isTrend) speak(dir=='UP'?'Trend mode, Up lagao':'Trend mode, Down lagao'); else speak(dir=='UP'?'Sideway mode, Support se Up lagao':'Sideway mode, Resistance se Down lagao');}
-}
-setInterval(loadPrice,3000);
-setInterval(fetchRealPrice,30000);
-setInterval(()=>{let left=getTradeLeft(); document.getElementById('tm').innerText='Trade Time '+fmt(left);},500);
-fetchRealPrice(); analyze(); loadPrice();
-</script></body></html>
+document.getElementById("analyze").onclick=analyze;
+</script>
+</body>
+</html>
